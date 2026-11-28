@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Admin Tryout</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="bar"><b>Admin</b><span class="sp"></span><span class="who" id="who"></span><a href="index.html">Halaman peserta</a><button id="logout" class="hide">Keluar</button></header>
+
+<main class="wrap">
+ <section id="vSetup" class="narrow card pad hide"><h2>Isi config.js dulu</h2><p class="muted">Lihat README bagian "Hubungkan web ke Supabase".</p></section>
+ <section id="vLoad"><div class="spinner" aria-label="Memuat"></div></section>
+ <section id="vLogin" class="narrow card pad hide">
+  <h2>Masuk sebagai admin</h2>
+  <button class="gbtn" id="google">Masuk dengan Google</button>
+ </section>
+ <section id="vReplaced" class="narrow card pad hide">
+  <h2>Akun dipakai di perangkat lain</h2>
+  <button class="btn pri full" id="takeover">Pakai di perangkat ini</button>
+ </section>
+ <section id="vNoAdmin" class="narrow card pad hide">
+  <h2>Akun ini belum menjadi admin</h2>
+  <p class="muted">Buka Supabase › SQL Editor, lalu jalankan:</p>
+  <pre id="adminSql"></pre>
+  <p class="muted">Setelah itu muat ulang halaman ini.</p>
+ </section>
+
+ <section id="vMain" class="hide">
+  <div class="tabs" id="tabs"><button data-t="tCodes" class="on">Kode akses</button><button data-t="tPkgs">Paket & soal</button></div>
+
+  <!-- KODE -->
+  <div id="tCodes">
+   <div class="two">
+    <div class="card pad">
+     <h2>Buat kode baru</h2>
+     <form id="genForm">
+      <div class="field"><label for="gN">Jumlah kode</label><input id="gN" type="number" min="1" max="100" value="1" inputmode="numeric"></div>
+      <div class="field"><label for="gNote">Catatan (nama / no. WA pembeli)</label><input id="gNote" maxlength="80" placeholder="Rina · 0812xxxx"></div>
+      <button class="btn pri full" type="submit">Buat kode</button>
+     </form>
+     <div id="genOut" class="hide">
+      <div class="out" id="genMsg"></div>
+      <button class="btn full" style="margin-top:10px" id="copyMsg">Salin pesan untuk pembeli</button>
+     </div>
+    </div>
+    <div class="card pad">
+     <div class="row" style="justify-content:space-between;margin-bottom:10px"><h2 style="margin:0">Semua kode</h2><button class="btn sm" id="reload">Muat ulang</button></div>
+     <div class="stats" id="stats"></div>
+     <div class="field"><input id="search" placeholder="Cari kode, catatan, atau email" aria-label="Cari"></div>
+     <div style="overflow-x:auto"><table class="stack"><thead><tr><th>Kode</th><th>Catatan</th><th>Dipakai</th><th>Peserta (tryout selesai)</th></tr></thead><tbody id="codes"></tbody></table></div>
+    </div>
+   </div>
+  </div>
+
+  <!-- PAKET -->
+  <div id="tPkgs" class="hide">
+   <div class="card pad" style="margin-bottom:18px">
+    <h2>Paket tryout</h2>
+    <p class="muted">Hanya paket yang dicentang "Dibuka" yang terlihat oleh peserta. Waktu ujian SKD asli: 100 menit untuk 110 soal.</p>
+    <div style="overflow-x:auto"><table class="stack"><thead><tr><th>No</th><th>Judul</th><th>Menit</th><th>Dibuka</th><th>Soal</th><th>Peserta</th><th></th></tr></thead><tbody id="pkgRows"></tbody></table></div>
+    <button class="btn sm" id="addPkg" style="margin-top:12px">+ Tambah paket</button>
+   </div>
+   <div class="card pad">
+    <h2>Impor soal</h2>
+    <p class="muted">Tempel daftar soal format JSON (contoh di bawah), periksa, lalu simpan. Menyimpan akan <b>mengganti semua soal</b> di paket itu. Paket yang sudah dikerjakan peserta tidak bisa diganti.</p>
+    <div class="row field"><div style="flex:1;min-width:160px"><label for="impPkg">Paket tujuan</label><select id="impPkg"></select></div><div style="flex:1;min-width:160px"><label for="impFile">Atau ambil dari file .json</label><input id="impFile" type="file" accept=".json,application/json"></div></div>
+    <textarea id="impText" spellcheck="false" placeholder='[ { "section": "TWK", ... } ]'></textarea>
+    <div class="row" style="margin-top:10px"><button class="btn" id="check">Periksa</button><button class="btn pri" id="save">Simpan ke paket</button></div>
+    <div class="out hide" id="checkOut"></div>
+    <h3 style="margin-top:22px">Format soal</h3>
+    <p class="muted">TWK & TIU: isi <b>answer</b> dengan huruf kunci. TKP: isi <b>weights</b> dengan nilai 1–5 untuk pilihan A–E secara berurutan. Urutan di daftar = nomor soal, jadi susun TWK → TIU → TKP.</p>
+    <div class="row"><button class="btn sm" id="copyTpl">Salin contoh</button></div>
+    <pre id="tpl"></pre>
+   </div>
+  </div>
+ </section>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js"></script>
+<script src="config.js"></script>
+<script src="lib.js"></script>
+<script>
+{
+const VIEWS = ['vSetup','vLoad','vLogin','vReplaced','vNoAdmin','vMain'];
+let codes = [], pkgs = [], lastMsg = '';
+const TPL = JSON.stringify([
+  { section:'TWK', question:'Lambang sila keempat Pancasila adalah …', options:['Bintang','Rantai','Pohon beringin','Kepala banteng','Padi dan kapas'], answer:'D', explanation:'Sila 4 dilambangkan kepala banteng.' },
+  { section:'TIU', question:'2, 5, 11, 23, 47, …', options:['93','94','95','96','97'], answer:'C', explanation:'Pola ×2 + 1. 47 × 2 + 1 = 95.' },
+  { section:'TKP', question:'Warga datang 5 menit sebelum loket tutup. Sikap Anda …', options:['Melayani dengan ramah hingga selesai','Menerima berkas, diproses besok','Menolak','Melayani sambil menegur','Meminta datang besok'], weights:[5,4,1,3,2], explanation:'Pelayanan publik: layani selama masih jam layanan.' }
+], null, 2);
+$('tpl').textContent = TPL;
+
+function show(v){ VIEWS.forEach(x => $(x).classList.toggle('hide', x !== v)); }
+function handle(e){
+  if (e.code === 'SESSION_REPLACED') return show('vReplaced');
+  if (e.code === 'NOT_LOGGED_IN') return show('vLogin');
+  if (e.code === 'BUKAN_ADMIN') return show('vNoAdmin');
+  toast(e.message || 'Terjadi kesalahan');
+}
+async function boot(){
+  if (!CONFIG_OK) return show('vSetup');
+  try {
+    const email = await ensureSession();
+    if (email === 'login') return show('vLogin');
+    $('who').textContent = email; $('logout').classList.remove('hide');
+    $('adminSql').textContent = `insert into public.admins (user_id)\nselect id from auth.users where email = '${email.replace(/'/g, "''")}';`;
+    await loadPkgs(); await loadCodes();
+    show('vMain');
+  } catch(e){ handle(e); }
+}
+$('google').onclick = signIn;
+$('logout').onclick = signOut;
+$('takeover').onclick = async () => { try { await claim(); boot(); } catch(e){ handle(e); } };
+$('tabs').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  [...$('tabs').children].forEach(x => { x.classList.toggle('on', x === b); $(x.dataset.t).classList.toggle('hide', x !== b); });
+});
+
+// ---------- KODE ----------
+function buyerMsg(list){
+  const site = location.origin + location.pathname.replace(/admin\.html$/, '');
+  const head = list.length === 1 ? `Kode akses kamu: ${list[0]}` : `Kode akses kamu:\n${list.map(c => '• ' + c).join('\n')}`;
+  return `Terima kasih sudah membeli ${BRAND}!\n\n${head}\n\nCara pakai:\n1. Buka ${site}\n2. Masuk dengan akun Google\n3. Masukkan kode di atas\n\n1 kode berlaku untuk 3 akun Google (kamu + 2 teman). Setiap akun dapat ${JUMLAH_TRYOUT} tryout. Bagikan kode ini hanya ke teman yang ikut patungan, karena setelah 3 akun memakainya kode akan terkunci.`;
+}
+$('genForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  try {
+    const list = await rpc('admin_create_vouchers', { p_n: +$('gN').value, p_note: $('gNote').value });
+    lastMsg = buyerMsg(list);
+    $('genMsg').textContent = lastMsg; $('genOut').classList.remove('hide');
+    $('gNote').value = '';
+    await loadCodes();
+  } catch(err){ handle(err); }
+});
+$('copyMsg').onclick = () => copy(lastMsg);
+$('reload').onclick = () => loadCodes().catch(handle);
+async function loadCodes(){ codes = await rpc('admin_list_vouchers') || []; drawCodes(); }
+function drawCodes(){
+  const q = $('search').value.trim().toLowerCase();
+  const used = codes.reduce((a, c) => a + c.seats.length, 0);
+  const full = codes.filter(c => c.seats.length >= c.max).length;
+  $('stats').innerHTML = `<div><b>${codes.length}</b>kode terjual</div><div><b>${used}</b>akun aktif</div><div><b>${full}</b>kode penuh</div>`;
+  const rows = codes.filter(c => !q || [c.code, c.note || '', ...c.seats.map(s => s.email)].join(' ').toLowerCase().includes(q));
+  $('codes').innerHTML = rows.length ? rows.map(c => `<tr>
+    <td data-l="Kode"><span class="code">${esc(c.code)}</span> <button class="x" title="Salin" aria-label="Salin kode" data-copy="${esc(c.code)}">⧉</button></td>
+    <td data-l="Catatan">${esc(c.note || '—')}</td>
+    <td data-l="Dipakai">${c.seats.length}/${+c.max}</td>
+    <td data-l="Peserta">${c.seats.length ? c.seats.map(s => `<div class="seat"><span>${esc(s.email)} <span class="muted">(${+s.done})</span></span><button class="x" aria-label="Lepas ${esc(s.email)}" data-code="${esc(c.code)}" data-email="${esc(s.email)}">✕</button></div>`).join('') : '<span class="muted">Belum dipakai</span>'}</td>
+  </tr>`).join('') : '<tr><td colspan="4" class="muted">Belum ada kode.</td></tr>';
+}
+$('search').addEventListener('input', drawCodes);
+$('codes').addEventListener('click', async e => {
+  const c = e.target.closest('[data-copy]'); if (c) return copy(c.dataset.copy);
+  const b = e.target.closest('[data-email]'); if (!b) return;
+  if (!(await ask('Lepas akun dari kode?', `${b.dataset.email} akan dilepas dari ${b.dataset.code} sehingga kursinya bisa dipakai akun lain. Riwayat tryout akun itu tetap tersimpan. Gunakan hanya untuk kasus salah akun.`, 'Lepas'))) return;
+  try { await rpc('admin_remove_seat', { p_code: b.dataset.code, p_email: b.dataset.email }); toast('Akun dilepas'); await loadCodes(); } catch(err){ handle(err); }
+});
+
+// ---------- PAKET ----------
+async function loadPkgs(){
+  pkgs = await rpc('admin_packages') || [];
+  $('pkgRows').innerHTML = pkgs.map(p => `<tr data-id="${+p.id}">
+    <td data-l="No">${+p.id}</td>
+    <td data-l="Judul"><input value="${esc(p.title)}" data-k="title" aria-label="Judul paket ${+p.id}"></td>
+    <td data-l="Menit"><input type="number" min="1" value="${+p.minutes}" data-k="minutes" style="width:90px" aria-label="Menit paket ${+p.id}"></td>
+    <td data-l="Dibuka"><input type="checkbox" ${p.published ? 'checked' : ''} data-k="published" aria-label="Buka paket ${+p.id}"></td>
+    <td data-l="Soal">${+p.count}</td>
+    <td data-l="Peserta">${+p.attempts}</td>
+    <td><button class="btn sm" data-save>Simpan</button></td></tr>`).join('');
+  const sel = $('impPkg').value;
+  $('impPkg').innerHTML = pkgs.map(p => `<option value="${+p.id}">${+p.id}. ${esc(p.title)}${p.attempts ? ' (terkunci)' : ''}</option>`).join('');
+  if (sel) $('impPkg').value = sel;
+}
+$('pkgRows').addEventListener('click', async e => {
+  const b = e.target.closest('[data-save]'); if (!b) return;
+  const tr = b.closest('tr'), g = k => tr.querySelector(`[data-k="${k}"]`);
+  try {
+    await rpc('admin_save_package', { p_id: +tr.dataset.id, p_title: g('title').value, p_minutes: +g('minutes').value, p_published: g('published').checked });
+    toast('Paket disimpan'); await loadPkgs();
+  } catch(err){ handle(err); }
+});
+$('addPkg').onclick = async () => {
+  const id = Math.max(0, ...pkgs.map(p => p.id)) + 1;
+  try { await rpc('admin_save_package', { p_id: id, p_title: 'Tryout ' + id, p_minutes: 100, p_published: false }); await loadPkgs(); } catch(err){ handle(err); }
+};
+
+function validate(){
+  const out = $('checkOut'); out.classList.remove('hide');
+  let data;
+  try { data = JSON.parse($('impText').value); }
+  catch(e){ out.innerHTML = `<span class="errline">Format JSON tidak valid:</span> ${esc(e.message)}`; return null; }
+  if (!Array.isArray(data) || !data.length){ out.innerHTML = '<span class="errline">Isi harus berupa daftar soal [ ... ]</span>'; return null; }
+  const errs = [], cnt = { TWK:0, TIU:0, TKP:0 };
+  data.forEach((q, i) => {
+    const n = i + 1, s = String(q.section || '').toUpperCase();
+    if (!cnt.hasOwnProperty(s)) return errs.push(`Soal ${n}: section harus TWK, TIU, atau TKP`);
+    cnt[s]++;
+    if (!q.question) errs.push(`Soal ${n}: teks soal kosong`);
+    if (!Array.isArray(q.options) || q.options.length !== 5) errs.push(`Soal ${n}: options harus 5 pilihan`);
+    if (s === 'TKP'){
+      if (!Array.isArray(q.weights) || q.weights.length !== 5 || q.weights.some(w => ![1,2,3,4,5].includes(w))) errs.push(`Soal ${n}: weights harus 5 angka 1–5`);
+      else if (new Set(q.weights).size !== 5) errs.push(`Soal ${n}: (peringatan) bobot TKP sebaiknya 1,2,3,4,5 tanpa kembar`);
+    } else if (!(typeof q.answer === 'string' && /^[A-Ea-e]$/.test(q.answer)) && !(Number.isInteger(q.answer) && q.answer >= 0 && q.answer <= 4)) errs.push(`Soal ${n}: answer harus huruf A–E`);
+    if (!q.explanation) errs.push(`Soal ${n}: (peringatan) belum ada pembahasan`);
+  });
+  const hard = errs.filter(x => !x.includes('(peringatan)'));
+  const std = cnt.TWK === 30 && cnt.TIU === 35 && cnt.TKP === 45;
+  out.innerHTML = `<div class="${hard.length ? 'errline' : 'okline'}">${data.length} soal · TWK ${cnt.TWK}, TIU ${cnt.TIU}, TKP ${cnt.TKP}${hard.length ? ' · ada kesalahan' : ' · siap disimpan'}</div>` +
+    (std ? '<div class="muted">Komposisi sesuai SKD (30/35/45).</div>' : '<div class="muted">Komposisi SKD asli: TWK 30, TIU 35, TKP 45.</div>') +
+    (errs.length ? '<div style="margin-top:8px">' + errs.slice(0, 40).map(esc).join('<br>') + (errs.length > 40 ? `<br>… dan ${errs.length - 40} lainnya` : '') + '</div>' : '');
+  return hard.length ? null : data;
+}
+$('check').onclick = validate;
+$('impFile').addEventListener('change', async e => { const f = e.target.files[0]; if (!f) return; $('impText').value = await f.text(); validate(); });
+$('save').onclick = async () => {
+  const data = validate(); if (!data) return;
+  const pid = +$('impPkg').value, p = pkgs.find(x => x.id === pid);
+  if (!(await ask(`Simpan ke ${p ? p.title : 'paket ' + pid}?`, `${data.length} soal akan menggantikan ${p ? p.count : 0} soal yang ada sekarang.`, 'Simpan'))) return;
+  try { const n = await rpc('admin_import_questions', { p_package: pid, p_items: data }); toast(`${n} soal tersimpan`); await loadPkgs(); }
+  catch(err){ handle(err); }
+};
+$('copyTpl').onclick = () => copy(TPL);
+
+boot();
+}
+</script>
+</body>
+</html>

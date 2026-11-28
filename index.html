@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tryout SKD CPNS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="bar"><b id="brand">Simulasi SKD CPNS</b><span class="sp"></span><span class="who" id="who"></span><a href="admin.html" id="adminLink" class="hide">Admin</a><button id="logout" class="hide">Keluar</button></header>
+
+<main class="wrap">
+ <section id="vSetup" class="narrow card pad hide">
+  <h2>Hampir siap</h2>
+  <p class="muted">Isi <b>SUPABASE_URL</b> dan <b>SUPABASE_ANON_KEY</b> di file <b>config.js</b>, lalu unggah ulang. Panduannya ada di README.</p>
+ </section>
+
+ <section id="vLoad"><div class="spinner" aria-label="Memuat"></div></section>
+
+ <section id="vLogin" class="hero hide">
+  <div>
+   <h1>Latihan SKD seperti ujian asli, skor langsung keluar.</h1>
+   <p class="muted">110 soal TWK, TIU, dan TKP dalam 100 menit, lengkap dengan passing grade dan pembahasan setiap soal.</p>
+   <div class="facts">
+    <div><strong id="nTo">3</strong><small>paket tryout</small></div>
+    <div><strong>3</strong><small>akun per kode</small></div>
+    <div><strong>110</strong><small>soal per paket</small></div>
+   </div>
+  </div>
+  <div class="card pad">
+   <h2>Masuk</h2>
+   <p class="muted">Gunakan akun Google. Setelah masuk, kamu akan diminta memasukkan kode akses.</p>
+   <button class="gbtn" id="google"><svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>Masuk dengan Google</button>
+   <p class="note">Belum punya kode? <a id="buy" href="#">Beli di sini</a></p>
+  </div>
+ </section>
+
+ <section id="vReplaced" class="narrow card pad hide">
+  <h2>Akun dipakai di perangkat lain</h2>
+  <p class="muted">Satu akun hanya bisa aktif di satu perangkat. Jika kamu melanjutkan di sini, perangkat lain akan otomatis keluar. Waktu tryout yang sedang berjalan tetap dihitung.</p>
+  <button class="btn pri full" id="takeover">Pakai di perangkat ini</button>
+ </section>
+
+ <section id="vRedeem" class="narrow card pad hide">
+  <h2>Masukkan kode akses</h2>
+  <p class="muted">Kode didapat setelah pembelian. Satu kode berlaku untuk 3 akun Google berbeda.</p>
+  <form id="redeemForm">
+   <div class="field"><label for="codeIn">Kode akses</label><input id="codeIn" class="code" placeholder="TO-XXXXXXX" autocomplete="off" autocapitalize="characters" required maxlength="20"></div>
+   <button class="btn pri full" type="submit">Aktifkan</button>
+  </form>
+  <p class="note">Kode hanya bisa dipakai untuk satu akun Google per orang dan tidak bisa dipindah setelah aktif.</p>
+ </section>
+
+ <section id="vHome" class="hide">
+  <div class="card pad access">
+   <div><small class="muted">Kode aksesmu</small><div class="code" id="hCode"></div><small class="muted" id="hUsed"></small></div>
+   <button class="btn" id="shareCode">Salin ajakan untuk teman</button>
+  </div>
+  <h2>Paket tryout</h2>
+  <div class="pkgs" id="pkgs"></div>
+  <p class="note">Setiap paket hanya bisa dikerjakan satu kali. Waktu berjalan sejak kamu menekan Mulai, walaupun halaman ditutup.</p>
+ </section>
+
+ <section id="vExam" class="exam hide">
+  <div class="card qcard">
+   <div class="wm" id="wm"></div>
+   <div class="qhead"><span><span class="tag" id="qTag"></span> <b id="qNo" style="margin-left:6px"></b></span><span class="muted" id="qProg"></span></div>
+   <p class="qtext" id="qText"></p>
+   <div class="opts" id="opts"></div>
+   <div class="nav">
+    <button class="btn" id="prev">← Sebelumnya</button>
+    <button class="btn" id="flag">Ragu-ragu</button>
+    <button class="btn pri" id="next">Selanjutnya →</button>
+   </div>
+  </div>
+  <aside class="side">
+   <div class="card timer" id="timerBox"><div><small class="muted">Sisa waktu</small><div class="t" id="time">--:--</div><div class="save" id="save">Jawaban tersimpan otomatis</div></div><button class="btn sm togglegrid" id="tg">Daftar soal</button></div>
+   <div class="card grid closed" id="gridBox">
+    <b>Nomor soal</b>
+    <div class="nums" id="nums"></div>
+    <div class="legend"><span><i style="background:var(--blue)"></i>Dijawab</span><span><i style="background:var(--warn)"></i>Ragu</span><span><i></i>Kosong</span></div>
+    <button class="btn pri full" style="margin-top:14px" id="finish">Selesai & lihat skor</button>
+   </div>
+  </aside>
+ </section>
+
+ <section id="vRes" class="hide">
+  <p><button class="btn sm" id="back1">← Beranda</button></p>
+  <div class="card score">
+   <div>
+    <small class="muted" id="rTitle"></small>
+    <div class="big" id="total">0</div>
+    <div class="muted">dari 550</div>
+    <span class="status" id="status"></span>
+    <p class="note" id="convNote"></p>
+   </div>
+   <div id="meters"></div>
+  </div>
+  <div class="filters" id="filters"></div>
+  <div id="review"></div>
+  <p><button class="btn" id="back2">← Kembali ke beranda</button></p>
+ </section>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js"></script>
+<script src="config.js"></script>
+<script src="lib.js"></script>
+<script>
+{
+const VIEWS = ['vSetup','vLoad','vLogin','vReplaced','vRedeem','vHome','vExam','vRes'];
+let st = null, ex = null, last = null, tick = null, saveT = null, saving = false, dirty = false, finishing = false, filt = 'all';
+
+$('brand').textContent = BRAND; document.title = BRAND;
+$('buy').href = BUY_URL; $('nTo').textContent = JUMLAH_TRYOUT;
+
+function show(v){ VIEWS.forEach(x => $(x).classList.toggle('hide', x !== v)); scrollTo(0, 0); }
+function handle(e){
+  if (e.code === 'SESSION_REPLACED'){ stopExam(); show('vReplaced'); return; }
+  if (e.code === 'NOT_LOGGED_IN'){ stopExam(); show('vLogin'); return; }
+  toast(e.message || 'Terjadi kesalahan');
+}
+function stopExam(){ clearInterval(tick); clearTimeout(saveT); }
+
+async function boot(){
+  if (!CONFIG_OK) return show('vSetup');
+  show('vLoad');
+  try {
+    const email = await ensureSession();
+    if (email === 'login') return show('vLogin');
+    $('who').textContent = email; $('logout').classList.remove('hide');
+    await home();
+  } catch(e){ handle(e); }
+}
+
+async function home(){
+  stopExam(); ex = null;
+  show('vLoad');
+  st = await rpc('my_status');
+  $('adminLink').classList.toggle('hide', !st.admin);
+  if (!st.code) return show('vRedeem');
+  $('hCode').textContent = st.code;
+  $('hUsed').textContent = `${st.used} dari ${st.max} akun sudah memakai kode ini`;
+  $('pkgs').innerHTML = st.packages.length ? st.packages.map(p => {
+    const empty = !p.count;
+    const badge = p.status === 'done' ? `<span class="badge done">Selesai · skor ${esc(p.total ?? '-')}</span>`
+               : p.status === 'running' ? '<span class="badge run">Sedang berjalan</span>'
+               : '<span class="badge">Belum dikerjakan</span>';
+    const btn = empty ? '<button class="btn full" disabled>Segera hadir</button>'
+              : p.status === 'done' ? `<button class="btn blue full" data-act="result" data-id="${+p.id}">Lihat hasil & pembahasan</button>`
+              : p.status === 'running' ? `<button class="btn pri full" data-act="resume" data-id="${+p.id}">Lanjutkan</button>`
+              : `<button class="btn pri full" data-act="start" data-id="${+p.id}">Mulai</button>`;
+    return `<article class="card pkg"><h3>${esc(p.title)}</h3><div class="muted">${+p.count} soal · ${+p.minutes} menit</div><div>${badge}</div><div class="sp"></div>${btn}</article>`;
+  }).join('') : '<p class="muted">Belum ada paket tryout yang dibuka.</p>';
+  show('vHome');
+}
+
+$('google').onclick = signIn;
+$('logout').onclick = async () => { if (ex && !(await ask('Keluar?', 'Waktu tryout tetap berjalan walaupun kamu keluar.', 'Keluar'))) return; signOut(); };
+$('takeover').onclick = async () => { try { await claim(); await home(); } catch(e){ handle(e); } };
+
+$('redeemForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const code = $('codeIn').value.trim();
+  if (!code) return;
+  try {
+    const r = await rpc('redeem_voucher', { p_code: code });
+    toast(`Kode aktif. ${r.used} dari ${r.max} akun sudah memakai kode ini.`);
+    await home();
+  } catch(err){ handle(err); }
+});
+
+$('shareCode').onclick = () => copy(`Yuk latihan SKD bareng! Pakai kode akses ${st.code} di ${location.origin + location.pathname} (masuk pakai akun Google). Satu kode untuk 3 orang, masing-masing dapat ${JUMLAH_TRYOUT} tryout.`);
+
+$('pkgs').addEventListener('click', async e => {
+  const b = e.target.closest('button[data-act]'); if (!b) return;
+  const id = +b.dataset.id, act = b.dataset.act;
+  if (act === 'result') return openResult(id);
+  if (act === 'start'){
+    const p = st.packages.find(x => x.id === id);
+    const ok = await ask(`Mulai ${p.title}?`, `Kamu punya ${p.minutes} menit untuk ${p.count} soal. Waktu tetap berjalan walaupun halaman ditutup, dan paket ini hanya bisa dikerjakan satu kali.`, 'Mulai sekarang');
+    if (!ok) return;
+  }
+  startExam(id);
+});
+
+// ---------- UJIAN ----------
+async function startExam(pid){
+  show('vLoad');
+  try {
+    const d = await rpc('start_attempt', { p_package: pid });
+    ex = { pid, att: d.attempt, title: d.title, qs: d.questions || [], ans: Object.assign({}, d.answers || {}),
+           flag: {}, cur: 0, end: new Date(d.ends_at).getTime(), off: new Date(d.now).getTime() - Date.now() };
+    finishing = false; dirty = false;
+    const first = ex.qs.findIndex(q => ex.ans[q.id] === undefined);
+    ex.cur = first < 0 ? 0 : first;
+    const mark = esc(st && st.email || '').replace(/[&<>"']/g, '');
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="300" height="150"><text x="10" y="85" transform="rotate(-20 150 75)" font-family="sans-serif" font-size="15" fill="#000">${mark}</text></svg>`;
+    $('wm').style.backgroundImage = `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+    setSave('Jawaban tersimpan otomatis');
+    show('vExam'); render();
+    if (innerWidth > 860) $('gridBox').classList.remove('closed');
+    clearInterval(tick); tick = setInterval(timer, 500); timer();
+  } catch(e){ if (e.code === 'SUDAH_DIKERJAKAN') { toast(e.message); return home().catch(handle); } handle(e); if (!e.code) home().catch(handle); }
+}
+function left(){ return Math.max(0, Math.round((ex.end - (Date.now() + ex.off)) / 1000)); }
+function timer(){
+  if (!ex) return;
+  const s = left();
+  const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), ss = s % 60;
+  $('time').textContent = (h ? h + ':' + String(m).padStart(2,'0') : String(m).padStart(2,'0')) + ':' + String(ss).padStart(2,'0');
+  $('timerBox').classList.toggle('low', s <= 300);
+  if (s === 0) finish(true);
+}
+function render(){
+  const q = ex.qs[ex.cur], a = ex.ans[q.id];
+  $('qTag').textContent = q.section; $('qNo').textContent = 'Soal ' + (ex.cur + 1);
+  $('qProg').textContent = Object.keys(ex.ans).length + ' / ' + ex.qs.length + ' dijawab';
+  $('qText').textContent = q.question;
+  $('opts').innerHTML = q.options.map((o, i) => `<button class="opt${a === i ? ' sel' : ''}" data-i="${i}"><span class="k">${LETTERS[i]}</span><span>${esc(o)}</span></button>`).join('');
+  $('prev').disabled = ex.cur === 0;
+  $('next').textContent = ex.cur === ex.qs.length - 1 ? 'Selesai' : 'Selanjutnya →';
+  $('flag').classList.toggle('flagged', !!ex.flag[q.id]);
+  $('nums').innerHTML = ex.qs.map((x, i) => `<button data-n="${i}" class="${ex.flag[x.id] ? 'f' : ex.ans[x.id] !== undefined ? 'a' : ''}${i === ex.cur ? ' c' : ''}" aria-label="Soal ${i + 1}">${i + 1}</button>`).join('');
+}
+function pick(i){
+  const id = ex.qs[ex.cur].id;
+  if (ex.ans[id] === i) delete ex.ans[id]; else ex.ans[id] = i;
+  render(); queueSave();
+}
+function setSave(t, err){ $('save').textContent = t; $('save').classList.toggle('err', !!err); }
+function queueSave(){ dirty = true; setSave('Menyimpan…'); clearTimeout(saveT); saveT = setTimeout(flush, 800); }
+async function flush(){
+  if (!ex || !dirty || finishing) return;
+  if (saving){ saveT = setTimeout(flush, 500); return; }
+  saving = true; dirty = false;
+  try {
+    await rpc('save_answers', { p_attempt: ex.att, p_answers: ex.ans });
+    if (!dirty) setSave('Tersimpan ✓');
+  } catch(e){
+    if (e.code === 'SESSION_REPLACED') { saving = false; return handle(e); }
+    if (e.code === 'WAKTU_HABIS') { saving = false; return finish(true); }
+    dirty = true; setSave('Gagal menyimpan, mencoba lagi…', true);
+    saveT = setTimeout(flush, 3000);
+  }
+  saving = false;
+}
+async function confirmFinish(){
+  const kosong = ex.qs.length - Object.keys(ex.ans).length;
+  const ragu = ex.qs.filter(q => ex.flag[q.id]).length;
+  const body = (kosong ? `Masih ada ${kosong} soal kosong. ` : 'Semua soal sudah dijawab. ') + (ragu ? `${ragu} soal ditandai ragu-ragu. ` : '') + 'Jawaban tidak bisa diubah setelah dikumpulkan.';
+  if (await ask('Kumpulkan jawaban?', body, 'Ya, kumpulkan')) finish(false);
+}
+async function finish(auto){
+  if (!ex || finishing) return;
+  finishing = true; stopExam();
+  if (auto) toast('Waktu habis. Jawaban dikumpulkan otomatis.');
+  const pid = ex.pid;
+  try {
+    await rpc('submit_attempt', { p_attempt: ex.att, p_answers: ex.ans });
+    ex = null;
+    await openResult(pid);
+  } catch(e){
+    finishing = false;
+    if (e.code === 'SESSION_REPLACED' || e.code === 'NOT_LOGGED_IN') return handle(e);
+    toast('Gagal mengumpulkan: ' + e.message);
+    if (!auto && left() > 0){ tick = setInterval(timer, 500); }
+    else setTimeout(() => finish(true), 4000);
+  }
+}
+$('opts').addEventListener('click', e => { const b = e.target.closest('.opt'); if (b) pick(+b.dataset.i); });
+$('nums').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; ex.cur = +b.dataset.n; render(); if (innerWidth <= 860) $('gridBox').classList.add('closed'); });
+$('prev').onclick = () => { if (ex.cur > 0){ ex.cur--; render(); } };
+$('next').onclick = () => { if (ex.cur < ex.qs.length - 1){ ex.cur++; render(); } else confirmFinish(); };
+$('flag').onclick = () => { const id = ex.qs[ex.cur].id; ex.flag[id] = !ex.flag[id]; render(); };
+$('finish').onclick = confirmFinish;
+$('tg').onclick = () => $('gridBox').classList.toggle('closed');
+addEventListener('resize', () => { if (innerWidth > 860) $('gridBox').classList.remove('closed'); });
+document.addEventListener('keydown', e => {
+  if (!ex || $('vExam').classList.contains('hide') || document.querySelector('.modal') || /INPUT|TEXTAREA/.test(e.target.tagName)) return;
+  const i = 'ABCDE12345'.indexOf(e.key.toUpperCase());
+  if (i >= 0) pick(i % 5);
+  else if (e.key === 'ArrowRight' && ex.cur < ex.qs.length - 1){ ex.cur++; render(); }
+  else if (e.key === 'ArrowLeft' && ex.cur > 0){ ex.cur--; render(); }
+});
+addEventListener('beforeunload', e => { if (ex && dirty){ flush(); e.preventDefault(); e.returnValue = ''; } });
+document.addEventListener('visibilitychange', () => { if (document.hidden && ex && dirty) flush(); });
+
+// ---------- HASIL ----------
+async function openResult(pid){
+  show('vLoad');
+  try { last = await rpc('get_result', { p_package: pid }); }
+  catch(e){ handle(e); return home().catch(handle); }
+  const r = last, sc = r.score || {}, mx = r.max || {};
+  let total = 0, pass = true, conv = false;
+  const rows = Object.keys(SEC).map(k => {
+    const S = SEC[k], got = +sc[k] || 0, max = +mx[k] || 0;
+    const proj = max ? Math.round(got * S.full / max) : 0;
+    if (max && max !== S.full) conv = true;
+    const ok = proj >= S.pg; if (!ok) pass = false; total += proj;
+    return `<div class="meter"><div class="top"><span><b>${k}</b> <span class="muted">${S.n}</span></span><span><b>${proj}</b> / ${S.full}</span></div><div class="track"><div class="fill${ok ? '' : ' fail'}" style="width:0" data-w="${Math.min(100, proj / S.full * 100)}"></div><div class="pg" style="left:${S.pg / S.full * 100}%"></div></div><small>Passing grade ${S.pg} · ${ok ? 'memenuhi' : 'kurang ' + (S.pg - proj) + ' poin'}</small></div>`;
+  });
+  $('rTitle').textContent = 'Total skor · ' + (r.title || '');
+  $('total').textContent = total;
+  $('status').textContent = pass ? 'Lulus passing grade' : 'Belum lulus passing grade';
+  $('status').className = 'status ' + (pass ? 'pass' : 'fail');
+  $('convNote').textContent = conv ? `Paket ini berisi ${r.items.length} soal, jadi skornya dikonversi ke skala SKD (maks 550) supaya bisa dibandingkan dengan passing grade.` : '';
+  $('meters').innerHTML = rows.join('');
+  show('vRes');
+  requestAnimationFrame(() => requestAnimationFrame(() => document.querySelectorAll('.fill').forEach(f => f.style.width = f.dataset.w + '%')));
+  filt = 'all'; drawReview();
+}
+const FL = [['all','Semua'],['wrong','Salah & kosong'],['TWK','TWK'],['TIU','TIU'],['TKP','TKP']];
+function isWrong(x){ const a = x.chosen; if (a === null || a === undefined) return true; return x.section === 'TKP' ? (x.weights[a] < 5) : a !== x.answer; }
+function drawReview(){
+  $('filters').innerHTML = FL.map(([k, t]) => `<button data-f="${k}" class="${filt === k ? 'on' : ''}">${t}</button>`).join('');
+  const items = (last.items || []).filter(x => filt === 'all' ? true : filt === 'wrong' ? isWrong(x) : x.section === filt);
+  $('review').innerHTML = items.length ? items.map(x => {
+    const a = (x.chosen === null || x.chosen === undefined) ? null : +x.chosen, tkp = x.section === 'TKP';
+    let res;
+    if (a === null) res = '<span class="res no">Tidak dijawab · 0</span>';
+    else if (tkp){ const w = +x.weights[a]; res = `<span class="res ${w === 5 ? 'ok' : w >= 3 ? 'mid' : 'no'}">+${w} poin</span>`; }
+    else res = a === x.answer ? '<span class="res ok">Benar · +5</span>' : '<span class="res no">Salah · 0</span>';
+    const best = tkp ? x.weights.indexOf(5) : x.answer;
+    const opts = x.options.map((o, j) => {
+      const c = j === best ? 'right' : j === a ? 'wrong' : '';
+      const lab = tkp ? `<span class="w">${+x.weights[j]} poin</span>` : j === best ? '<span class="w">Kunci</span>' : j === a ? '<span class="w">Jawabanmu</span>' : '';
+      return `<div class="ro ${c}"><span class="k">${LETTERS[j]}</span><span>${esc(o)}${tkp && j === a ? ' (jawabanmu)' : ''}</span>${lab}</div>`;
+    }).join('');
+    return `<article class="card rev"><div class="qhead"><span><span class="tag">${esc(x.section)}</span> <b style="margin-left:6px">Soal ${+x.no}</b></span>${res}</div><p class="qtext">${esc(x.question)}</p>${opts}${x.explanation ? `<div class="expl"><b>Pembahasan.</b> ${esc(x.explanation)}</div>` : ''}</article>`;
+  }).join('') : '<p class="muted">Tidak ada soal di kategori ini. Mantap!</p>';
+}
+$('filters').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; filt = b.dataset.f; drawReview(); });
+$('back1').onclick = $('back2').onclick = () => home().catch(handle);
+
+boot();
+}
+</script>
+</body>
+</html>
