@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mini Tryout SKD Gratis · Ciyostore</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: tenang dan fokus seperti ruang ujian, tapi ramah untuk pejuang NIP
+   IDEA: terminal CAT BKN — panel soal, panel nomor, timer yang selalu terlihat
+   PICTURE: alat ujian itu sendiri; hasil = lembar skor besar dengan garis passing grade
+   COLOUR and TYPE: putih + tinta biru gelap, merah-putih sebagai aksen; Plus Jakarta Sans
+   LAYOUT: soal di kiri lebar, panel nomor & timer di kanan; di HP timer menempel di atas */
+:root{color-scheme:light dark;
+ --bg:light-dark(#f4f5f7,#0e1116);--card:light-dark(#fff,#171b22);--ink:light-dark(#121826,#e8eaee);
+ --mute:light-dark(#5b6474,#9aa3b2);--line:light-dark(#dfe3ea,#2a303b);
+ --red:light-dark(#b3122b,#ff5a6e);--redsoft:light-dark(#fbe9ec,#3a1820);
+ --blue:light-dark(#24477f,#7ea6ec);--bluesoft:light-dark(#e6edf8,#1c2a42);
+ --ok:light-dark(#0f7a55,#45c993);--oksoft:light-dark(#e3f4ec,#14302a);
+ --warn:light-dark(#a86400,#f0b04a);--warnsoft:light-dark(#fff3dc,#3a2c12)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Plus Jakarta Sans",system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.bar{background:var(--red);color:#fff;padding:12px max(4vw,16px);display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.bar b{font-weight:800;letter-spacing:-.01em;font-size:18px}
+.bar span{opacity:.85;font-size:14px}
+.wrap{max-width:1180px;margin:0 auto;padding:clamp(18px,3vw,40px) max(4vw,16px)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px}
+.btn{min-height:44px;padding:10px 18px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-weight:600}
+.btn.pri{background:var(--red);border-color:var(--red);color:#fff}
+.btn.ghost{background:transparent}
+.btn.flagged{background:var(--warnsoft);border-color:var(--warn);color:var(--warn)}
+.hide{display:none!important}
+h1{font-size:clamp(30px,5vw,46px);line-height:1.05;margin:0 0 12px;text-wrap:balance;letter-spacing:-.02em}
+h2{font-size:22px;margin:0 0 10px}
+.muted{color:var(--mute)}
+/* start */
+.start{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:28px;align-items:start}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:18px 0}
+.facts div{padding:14px;border-radius:12px;background:var(--bluesoft)}
+.facts strong{display:block;font-size:26px;line-height:1.1}
+.facts small{color:var(--mute);font-size:13px}
+.form{padding:22px}
+.form label{display:block;font-weight:600;margin-bottom:6px}
+.form input{width:100%;font:inherit;font-size:16px;padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);margin-bottom:14px}
+.rules{margin:0;padding-left:20px;color:var(--mute);font-size:15px}
+.rules li{margin:4px 0}
+.hist{margin-top:16px;font-size:14px}
+.hist div{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+/* exam */
+.exam{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:20px;align-items:start;position:relative}
+.qcard{padding:clamp(18px,3vw,32px);user-select:none;-webkit-user-select:none;position:relative;overflow:hidden}
+.qhead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.tag{display:inline-block;padding:4px 10px;border-radius:999px;font-size:13px;font-weight:700;background:var(--bluesoft);color:var(--blue)}
+.qtext{font-size:18px;line-height:1.6;margin:0 0 20px;white-space:pre-line;position:relative}
+.opts{display:grid;gap:10px;position:relative}
+.opt{display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;padding:12px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);min-height:48px}
+.opt .k{flex:none;width:30px;height:30px;border-radius:8px;display:grid;place-items:center;font-weight:700;background:var(--bg);border:1px solid var(--line)}
+.opt.sel{border-color:var(--blue);background:var(--bluesoft)}
+.opt.sel .k{background:var(--blue);color:#fff;border-color:var(--blue)}
+.nav{display:flex;gap:10px;justify-content:space-between;flex-wrap:wrap;margin-top:22px;position:relative}
+.side{position:sticky;top:16px;display:grid;gap:14px}
+.timer{padding:16px;text-align:center}
+.timer .t{font-size:40px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.02em;line-height:1.1}
+.timer.low .t{color:var(--red)}
+.grid{padding:16px}
+.nums{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:10px 0}
+.nums button{min-height:40px;border-radius:8px;border:1px solid var(--line);background:var(--card);font-weight:600;font-size:14px}
+.nums .a{background:var(--blue);color:#fff;border-color:var(--blue)}
+.nums .f{background:var(--warn);color:#fff;border-color:var(--warn)}
+.nums .c{outline:3px solid var(--red);outline-offset:1px}
+.legend{display:flex;flex-wrap:wrap;gap:10px;font-size:13px;color:var(--mute)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px;border:1px solid var(--line)}
+.wm{position:absolute;inset:0;pointer-events:none;opacity:.07;background-repeat:repeat}
+.togglegrid{display:none}
+/* result */
+.score{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:24px;padding:clamp(20px,3vw,34px);align-items:center}
+.big{font-size:clamp(64px,11vw,104px);font-weight:800;line-height:1;letter-spacing:-.04em}
+.status{display:inline-block;margin-top:12px;padding:6px 14px;border-radius:999px;font-weight:700}
+.status.pass{background:var(--oksoft);color:var(--ok)}.status.fail{background:var(--redsoft);color:var(--red)}
+.meter{margin:14px 0}
+.meter .top{display:flex;justify-content:space-between;gap:8px;font-size:15px}
+.meter .track{position:relative;height:14px;border-radius:999px;background:var(--bg);border:1px solid var(--line);margin-top:6px}
+.meter .fill{height:100%;border-radius:999px;background:var(--blue)}
+.meter .fill.fail{background:var(--red)}
+.meter .pg{position:absolute;top:-5px;bottom:-5px;width:2px;background:var(--ink)}
+.meter small{color:var(--mute);font-size:13px}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin:26px 0 14px}
+.filters button{min-height:40px;padding:6px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-weight:600;font-size:14px}
+.filters button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.rev{padding:clamp(16px,3vw,26px);margin-bottom:12px}
+.rev .qtext{font-size:16px;margin-bottom:12px}
+.ro{display:flex;gap:10px;padding:9px 12px;border-radius:10px;border:1px solid var(--line);margin:6px 0;font-size:15px;align-items:flex-start}
+.ro .k{flex:none;font-weight:700;width:22px}
+.ro .w{margin-left:auto;flex:none;font-size:13px;font-weight:700;color:var(--mute);white-space:nowrap}
+.ro.right{border-color:var(--ok);background:var(--oksoft)}
+.ro.wrong{border-color:var(--red);background:var(--redsoft)}
+.res{font-weight:700;font-size:14px;white-space:nowrap}
+.res.ok{color:var(--ok)}.res.no{color:var(--red)}.res.mid{color:var(--warn)}
+.expl{margin-top:12px;padding:12px 14px;border-radius:10px;background:var(--bluesoft);font-size:15px}
+.expl b{color:var(--blue)}
+.note{font-size:13px;color:var(--mute);margin-top:10px}
+/* modal */
+.cta{padding:clamp(18px,3vw,28px);margin-top:20px;border:2px solid var(--red)}.cta h2{margin-top:0}.price{font-size:18px}a.btn{text-decoration:none;display:inline-flex;align-items:center}
+.modal{position:fixed;inset:0;background:rgba(10,14,22,.55);display:grid;place-items:center;padding:16px;z-index:20}
+.modal .card{max-width:420px;width:100%;padding:24px}
+.modal .row{display:flex;gap:10px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}
+@media(max-width:860px){
+ .start,.score{grid-template-columns:minmax(0,1fr)}
+ .exam{grid-template-columns:minmax(0,1fr)}
+ .side{position:sticky;top:0;z-index:5;order:-1;gap:0;background:var(--bg);padding-bottom:8px}
+ .timer{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;text-align:left}
+ .timer .t{font-size:28px}
+ .togglegrid{display:inline-flex}
+ .grid{margin-top:8px}.grid.closed{display:none}
+ .nums{grid-template-columns:repeat(8,minmax(0,1fr))}
+}
+@media(max-width:600px){.facts{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr)}.facts strong{font-size:20px}.qtext{font-size:17px}}
+@media(prefers-reduced-motion:no-preference){.meter .fill{transition:width .9s ease-out}}
+</style>
+</head>
+<body>
+<div class="bar"><b>Ciyostore</b><span>Mini Tryout SKD Gratis</span></div>
+
+<main class="wrap">
+ <!-- START -->
+ <section id="vStart" class="start">
+  <div>
+   <h1>Mini Tryout SKD CPNS Gratis</h1>
+   <p class="muted">Coba 15 soal TWK, TIU, dan TKP dengan sistem penilaian sesuai ketentuan SKD. Skor dan pembahasan setiap soal langsung tersedia setelah selesai, tanpa daftar dan tanpa login.</p>
+   <div class="facts">
+    <div><strong id="fN">15</strong><small>soal</small></div>
+    <div><strong id="fT">14</strong><small>menit</small></div>
+    <div><strong>3</strong><small>subtes: TWK, TIU, TKP</small></div>
+   </div>
+   <ul class="rules">
+    <li>TWK & TIU: benar 5 poin, salah/kosong 0.</li>
+    <li>TKP: setiap pilihan bernilai 1–5, tidak ada jawaban salah mutlak.</li>
+    <li>Passing grade formasi umum: TWK 65, TIU 80, TKP 166.</li>
+    <li>Waktu habis = jawaban otomatis dikumpulkan.</li>
+   </ul>
+  </div>
+  <form class="card form" id="startForm">
+   <h2>Mulai tryout</h2>
+   <p class="muted" style="margin-top:0">Siapkan waktu sekitar 14 menit. Timer berjalan begitu kamu menekan tombol di bawah.</p>
+   <button class="btn pri" style="width:100%" type="submit">Mulai tryout gratis</button>
+   <p class="note">Versi lengkap: 3 paket × 110 soal, 100 menit per paket.</p>
+   <div class="hist" id="hist"></div>
+   <p class="note">Sudah yakin? <a id="order2" href="#" target="_blank" rel="noopener">Order paket lengkap via WhatsApp</a></p>
+  </form>
+ </section>
+
+ <!-- EXAM -->
+ <section id="vExam" class="exam hide">
+  <div class="card qcard">
+   <div class="wm" id="wm"></div>
+   <div class="qhead"><span><span class="tag" id="qTag">TWK</span> <b id="qNo" style="margin-left:6px">Soal 1</b></span><span class="muted" id="qProg"></span></div>
+   <p class="qtext" id="qText"></p>
+   <div class="opts" id="opts"></div>
+   <div class="nav">
+    <button class="btn" id="prev">← Sebelumnya</button>
+    <button class="btn" id="flag">Ragu-ragu</button>
+    <button class="btn pri" id="next">Selanjutnya →</button>
+   </div>
+  </div>
+  <aside class="side">
+   <div class="card timer" id="timerBox"><div><small class="muted">Sisa waktu</small><div class="t" id="time">14:00</div></div><button class="btn ghost togglegrid" id="tg">Daftar soal</button></div>
+   <div class="card grid closed" id="gridBox">
+    <b>Nomor soal</b>
+    <div class="nums" id="nums"></div>
+    <div class="legend"><span><i style="background:var(--blue)"></i>Dijawab</span><span><i style="background:var(--warn)"></i>Ragu</span><span><i></i>Kosong</span></div>
+    <button class="btn pri" style="width:100%;margin-top:14px" id="finish">Selesai & lihat skor</button>
+   </div>
+  </aside>
+ </section>
+
+ <!-- RESULT -->
+ <section id="vRes" class="hide">
+  <div class="card score">
+   <div>
+    <small class="muted">Total skor SKD</small>
+    <div class="big" id="total">0</div>
+    <div class="muted">dari 550</div>
+    <span class="status" id="status"></span>
+    <p class="note" id="convNote"></p>
+   </div>
+   <div id="meters"></div>
+  </div>
+  <div class="filters" id="filters"></div>
+  <div id="review"></div>
+  <div class="card cta">
+   <h2>Siap latihan dengan soal lengkap?</h2>
+   <p>Paket Tryout SKD CPNS dari Ciyostore berisi <b>3 paket × 110 soal</b> dalam 100 menit, lengkap dengan skor, passing grade, dan pembahasan setiap soal.</p>
+   <p class="price"><b>Rp49.000</b> untuk 3 orang <span class="muted">(patungan bertiga, ±Rp16 ribuan/orang)</span></p>
+   <div style="display:flex;gap:10px;flex-wrap:wrap">
+    <a class="btn pri" id="order" href="#" target="_blank" rel="noopener">Order via WhatsApp</a>
+    <button class="btn" id="again">Ulangi mini tryout</button>
+   </div>
+  </div>
+ </section>
+</main>
+
+<div class="modal hide" id="modal"><div class="card" role="dialog" aria-modal="true" aria-labelledby="mT">
+ <h2 id="mT">Kumpulkan jawaban?</h2><p id="mB" class="muted"></p>
+ <div class="row"><button class="btn" id="mNo">Kembali</button><button class="btn pri" id="mYes">Ya, kumpulkan</button></div>
+</div></div>
+
+<script src="config.js"></script>
+<script>
+{
+const L='ABCDE';
+// Contoh soal buatan sendiri. Format: TWK/TIU pakai a (indeks kunci), TKP pakai w (bobot 1–5 per opsi).
+const Q=[
+{"s": "TWK", "q": "Menurut Pasal 1 ayat (1) UUD 1945, Negara Indonesia ialah …", "o": ["Negara kesatuan yang berbentuk republik", "Negara federal yang berbentuk republik", "Negara kesatuan yang berbentuk kerajaan konstitusional", "Negara serikat yang berbentuk republik", "Negara hukum yang berbentuk kesatuan"], "p": "Pasal 1 ayat (1) berbunyi: Negara Indonesia ialah Negara Kesatuan, yang berbentuk Republik. Bentuk negaranya kesatuan, bentuk pemerintahannya republik.", "a": 0},
+{"s": "TWK", "q": "Semboyan Bhinneka Tunggal Ika memiliki arti …", "o": ["Berbeda-beda tetapi tetap satu", "Bersatu kita teguh, bercerai kita runtuh", "Satu nusa, satu bangsa, satu bahasa", "Bersama membangun negeri", "Keadilan bagi seluruh rakyat"], "p": "Bhinneka Tunggal Ika berarti berbeda-beda tetapi tetap satu, menegaskan persatuan dalam keberagaman.", "a": 0},
+{"s": "TWK", "q": "Anda mengetahui seorang rekan sering memakai printer dan kertas kantor untuk mencetak keperluan usaha pribadinya. Sikap yang tepat adalah …", "o": ["Mengingatkannya dengan sopan bahwa fasilitas kantor hanya untuk kepentingan dinas", "Membiarkannya karena jumlahnya sedikit", "Ikut memakai fasilitas kantor untuk keperluan pribadi", "Langsung melaporkannya ke media sosial", "Meminta bagian dari keuntungan usahanya"], "p": "Fasilitas negara hanya untuk kepentingan dinas. Menegur dengan santun adalah langkah awal yang tepat sebelum melapor bila berlanjut.", "a": 0},
+{"s": "TWK", "q": "Kata berikut yang penulisannya baku adalah …", "o": ["Cabai", "Cabe", "Jaman", "Karir", "Ijin"], "p": "Bentuk bakunya: cabai, zaman, karier, dan izin.", "a": 0},
+{"s": "TWK", "q": "Sikap yang mencerminkan pengamalan sila ketiga Pancasila adalah …", "o": ["Bangga sebagai bangsa Indonesia dan menjaga persatuan", "Menghormati kebebasan beribadah orang lain", "Mengutamakan musyawarah dalam mengambil keputusan", "Bersikap adil terhadap sesama", "Mengakui persamaan derajat setiap manusia"], "p": "Sila ketiga (Persatuan Indonesia) tercermin dalam rasa bangga sebagai bangsa dan menjaga persatuan. Pilihan lain mencerminkan sila pertama, keempat, kelima, dan kedua.", "a": 0},
+{"s": "TIU", "q": "GURU : MENGAJAR = KOKI : …", "o": ["Memasak", "Dapur", "Makanan", "Restoran", "Pisau"], "p": "Hubungannya profesi dengan kegiatan utamanya. Guru mengajar, koki memasak.", "a": 0},
+{"s": "TIU", "q": "Lanjutkan deret berikut:\n1, 2, 4, 7, 11, …", "o": ["16", "14", "15", "17", "18"], "p": "Selisihnya +1, +2, +3, +4, sehingga berikutnya +5: 11 + 5 = 16.", "a": 0},
+{"s": "TIU", "q": "Semua peserta ujian wajib membawa KTP.\nSari tidak membawa KTP.\nKesimpulan yang tepat adalah …", "o": ["Sari bukan peserta ujian", "Sari peserta ujian", "Sari lupa membawa KTP", "Semua yang membawa KTP adalah peserta ujian", "Tidak dapat ditarik kesimpulan"], "p": "Jika peserta maka membawa KTP. Sari tidak membawa KTP, maka Sari bukan peserta ujian (modus tollens).", "a": 0},
+{"s": "TIU", "q": "Hasil dari 20% × 150 + 0,5 × 40 adalah …", "o": ["50", "40", "45", "55", "60"], "p": "20% × 150 = 30 dan 0,5 × 40 = 20. Jumlahnya 50.", "a": 0},
+{"s": "TIU", "q": "Harga 3 pulpen Rp12.000. Harga 5 pulpen yang sama adalah …", "o": ["Rp20.000", "Rp15.000", "Rp18.000", "Rp24.000", "Rp25.000"], "p": "Harga 1 pulpen = 12.000 : 3 = Rp4.000. Harga 5 pulpen = 5 × 4.000 = Rp20.000.", "a": 0},
+{"s": "TKP", "q": "Seorang warga menanyakan hal yang sudah Anda jelaskan beberapa kali karena belum juga paham. Sikap Anda …", "o": ["Menjelaskan kembali dengan sabar menggunakan cara atau contoh yang lebih mudah dipahami", "Menjelaskan kembali dengan kalimat yang sama", "Memberikan brosur agar ia membaca sendiri", "Meminta rekan lain menjelaskannya", "Mengatakan bahwa hal itu sudah dijelaskan berkali-kali"], "p": "Pelayanan publik: sabar dan berusaha agar warga benar-benar memahami.", "w": [5, 4, 3, 2, 1]},
+{"s": "TKP", "q": "Anda diminta bergabung dalam tim lintas unit untuk proyek baru. Sikap Anda …", "o": ["Bergabung dan aktif membangun komunikasi dengan anggota dari unit lain", "Bergabung dan mengerjakan tugas yang diberikan", "Bergabung bila tidak mengganggu pekerjaan utama", "Meminta rekan lain yang bergabung", "Menolak karena lebih nyaman bekerja di unit sendiri"], "p": "Jejaring kerja: terbuka dan aktif membangun kerja sama lintas unit.", "w": [5, 4, 3, 2, 1]},
+{"s": "TKP", "q": "Anda diajak rekan dari daerah lain menghadiri acara budaya daerahnya. Sikap Anda …", "o": ["Hadir dan antusias mengenal budaya tersebut", "Hadir sebagai bentuk penghargaan", "Hadir sebentar lalu pulang", "Menolak dengan alasan sibuk", "Menganggap acara itu tidak penting"], "p": "Sosial budaya: menghargai dan mau mengenal budaya lain.", "w": [5, 4, 3, 2, 1]},
+{"s": "TKP", "q": "Kantor menerapkan presensi daring melalui aplikasi di ponsel. Sikap Anda …", "o": ["Segera mempelajarinya dan membantu rekan yang kesulitan", "Mempelajari dan menggunakannya", "Menggunakannya setelah melihat rekan lain", "Meminta tetap memakai presensi manual", "Menolak karena merepotkan"], "p": "Teknologi informasi: cepat beradaptasi dan membantu rekan.", "w": [5, 4, 3, 2, 1]},
+{"s": "TKP", "q": "Anda menerima pesan dari orang tak dikenal yang mengajak bergabung dengan kelompok yang membenarkan kekerasan. Sikap Anda …", "o": ["Menolak, tidak menyebarkannya, dan melaporkannya ke kanal aduan resmi", "Menolak dan memblokir pengirimnya", "Mengabaikan pesan tersebut", "Membalas untuk menanyakan kegiatannya", "Ikut bergabung"], "p": "Anti-radikalisme: menolak, memutus penyebaran, dan melaporkan.", "w": [5, 4, 3, 2, 1]}
+];
+// Acak urutan opsi TWK/TIU
+Q.forEach(x=>{if(x.s==="TKP")return;const k=x.o[x.a];x.o=x.o.map(v=>[Math.random(),v]).sort((a,b)=>a[0]-b[0]).map(v=>v[1]);if(/^[\d.,]+$/.test(x.o[0].replace(/^Rp/,"")))x.o.sort((a,b)=>parseFloat(a.replace(/[^\d,]/g,"").replace(",","."))-parseFloat(b.replace(/[^\d,]/g,"").replace(",",".")));x.a=x.o.indexOf(k)});
+// Acak urutan opsi TKP supaya bobot tidak selalu urut
+Q.forEach(x=>{if(x.s!=='TKP')return;const idx=[0,1,2,3,4].sort(()=>Math.random()-.5);x.o=idx.map(i=>x.o[i]);x.w=idx.map(i=>x.w[i])});
+
+const SEC={TWK:{full:150,pg:65,n:'Wawasan Kebangsaan'},TIU:{full:175,pg:80,n:'Intelegensia Umum'},TKP:{full:225,pg:166,n:'Karakteristik Pribadi'}};
+const MIN=Math.round(Q.length*100/110);
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let ans,flag,cur,endAt,tick,name,filt='all',last;
+
+$('fN').textContent=Q.length;$('fT').textContent=MIN;
+
+function store(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||'null');localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}}
+function showHist(){const h=store('skd_hist')||[];$('hist').innerHTML=h.length?'<b>Riwayat skor</b>'+h.slice(-5).reverse().map(r=>`<div><span>${esc(r.d)}</span><span><b>${esc(r.t)}</b> · ${r.p?'Lulus PG':'Belum lulus'}</span></div>`).join(''):''}
+showHist();
+const BUY=(typeof BUY_URL==='string'&&BUY_URL)||'#';$('order').href=BUY;$('order2').href=BUY;
+
+function show(v){['vStart','vExam','vRes'].forEach(x=>$(x).classList.toggle('hide',x!==v));window.scrollTo(0,0)}
+
+$('startForm').addEventListener('submit',e=>{e.preventDefault();begin()});
+
+function begin(){
+ ans=Array(Q.length).fill(null);flag=Array(Q.length).fill(false);cur=0;
+ endAt=Date.now()+MIN*60000;
+ show('vExam');render();clearInterval(tick);tick=setInterval(timer,500);timer();
+}
+function timer(){
+ const s=Math.max(0,Math.round((endAt-Date.now())/1000));
+ $('time').textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
+ $('timerBox').classList.toggle('low',s<=120);
+ if(s===0){clearInterval(tick);submit()}
+}
+function render(){
+ const x=Q[cur];
+ $('qTag').textContent=x.s;$('qNo').textContent='Soal '+(cur+1);
+ $('qProg').textContent=ans.filter(a=>a!==null).length+' / '+Q.length+' dijawab';
+ $('qText').textContent=x.q;
+ $('opts').innerHTML=x.o.map((o,i)=>`<button class="opt${ans[cur]===i?' sel':''}" data-i="${i}"><span class="k">${L[i]}</span><span>${esc(o)}</span></button>`).join('');
+ $('prev').disabled=cur===0;
+ $('next').textContent=cur===Q.length-1?'Selesai':'Selanjutnya →';
+ $('flag').classList.toggle('flagged',flag[cur]);
+ $('nums').innerHTML=Q.map((_,i)=>`<button data-n="${i}" class="${flag[i]?'f':ans[i]!==null?'a':''}${i===cur?' c':''}" aria-label="Soal ${i+1}">${i+1}</button>`).join('');
+}
+$('opts').addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b)return;const i=+b.dataset.i;ans[cur]=ans[cur]===i?null:i;render()});
+$('nums').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cur=+b.dataset.n;render();if(innerWidth<=860)$('gridBox').classList.add('closed')});
+$('prev').onclick=()=>{if(cur>0){cur--;render()}};
+$('next').onclick=()=>{if(cur<Q.length-1){cur++;render()}else ask()};
+$('flag').onclick=()=>{flag[cur]=!flag[cur];render()};
+$('finish').onclick=ask;
+$('tg').onclick=()=>$('gridBox').classList.toggle('closed');
+if(innerWidth>860)$('gridBox').classList.remove('closed');
+addEventListener('resize',()=>{if(innerWidth>860)$('gridBox').classList.remove('closed')});
+document.addEventListener('keydown',e=>{
+ if($('vExam').classList.contains('hide')||!$('modal').classList.contains('hide')||e.target.tagName==='INPUT')return;
+ const k=e.key.toUpperCase();const i='ABCDE12345'.indexOf(k);
+ if(i>=0){ans[cur]=i%5;render()}
+ else if(e.key==='ArrowRight'&&cur<Q.length-1){cur++;render()}
+ else if(e.key==='ArrowLeft'&&cur>0){cur--;render()}
+});
+function ask(){
+ const kosong=ans.filter(a=>a===null).length,ragu=flag.filter(Boolean).length;
+ $('mB').textContent=(kosong?`Masih ada ${kosong} soal kosong. `:'Semua soal sudah dijawab. ')+(ragu?`${ragu} soal ditandai ragu-ragu. `:'')+'Jawaban tidak bisa diubah setelah dikumpulkan.';
+ $('modal').classList.remove('hide');$('mYes').focus();
+}
+$('mNo').onclick=()=>$('modal').classList.add('hide');
+$('mYes').onclick=()=>{$('modal').classList.add('hide');clearInterval(tick);submit()};
+
+function submit(){
+ const r={};Object.keys(SEC).forEach(k=>r[k]={got:0,max:0});
+ Q.forEach((x,i)=>{const s=r[x.s];s.max+=5;if(ans[i]===null)return;s.got+=x.s==='TKP'?x.w[ans[i]]:(ans[i]===x.a?5:0)});
+ let total=0,pass=true;
+ Object.keys(SEC).forEach(k=>{const s=r[k];s.proj=Math.round(s.got*SEC[k].full/s.max);s.ok=s.proj>=SEC[k].pg;total+=s.proj;if(!s.ok)pass=false});
+ last={r,total,pass};
+ const h=store('skd_hist')||[];h.push({d:new Date().toLocaleString('id-ID',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}),t:total,p:pass});store('skd_hist',h.slice(-20));
+ showResult();
+}
+function showResult(){
+ const {r,total,pass}=last;
+ $('total').textContent=total;
+ $('status').textContent=pass?'Lulus passing grade':'Belum lulus passing grade';
+ $('status').className='status '+(pass?'pass':'fail');
+ const raw=Object.values(r).reduce((a,s)=>a+s.got,0),rawMax=Object.values(r).reduce((a,s)=>a+s.max,0);
+ $('convNote').textContent=rawMax<550?`Skor mentah demo ${raw}/${rawMax}, dikonversi ke skala SKD (maks 550) supaya bisa dibandingkan dengan passing grade.`:'';
+ $('meters').innerHTML=Object.keys(SEC).map(k=>{const s=r[k],S=SEC[k];return `<div class="meter"><div class="top"><span><b>${k}</b> <span class="muted">${S.n}</span></span><span><b>${s.proj}</b> / ${S.full}</span></div><div class="track"><div class="fill${s.ok?'':' fail'}" style="width:0" data-w="${s.proj/S.full*100}"></div><div class="pg" style="left:${S.pg/S.full*100}%"></div></div><small>Passing grade ${S.pg} · ${s.ok?'memenuhi':'kurang '+(S.pg-s.proj)+' poin'}</small></div>`}).join('');
+ show('vRes');
+ requestAnimationFrame(()=>requestAnimationFrame(()=>document.querySelectorAll('.fill').forEach(f=>f.style.width=f.dataset.w+'%')));
+ filt='all';drawReview();
+}
+const FL=[['all','Semua'],['wrong','Salah & kosong'],['TWK','TWK'],['TIU','TIU'],['TKP','TKP']];
+function drawReview(){
+ $('filters').innerHTML=FL.map(([k,t])=>`<button data-f="${k}" class="${filt===k?'on':''}">${t}</button>`).join('');
+ const rows=Q.map((x,i)=>({x,i})).filter(({x,i})=>{
+  if(filt==='all')return true;
+  if(filt==='wrong')return ans[i]===null||(x.s==='TKP'?x.w[ans[i]]<5:ans[i]!==x.a);
+  return x.s===filt});
+ $('review').innerHTML=rows.length?rows.map(({x,i})=>{
+  const a=ans[i],tkp=x.s==='TKP';
+  let res;
+  if(a===null)res='<span class="res no">Tidak dijawab · 0</span>';
+  else if(tkp){const w=x.w[a];res=`<span class="res ${w===5?'ok':w>=3?'mid':'no'}">+${w} poin</span>`}
+  else res=a===x.a?'<span class="res ok">Benar · +5</span>':'<span class="res no">Salah · 0</span>';
+  const best=tkp?x.w.indexOf(5):x.a;
+  const opts=x.o.map((o,j)=>{let c='';if(j===best)c='right';else if(j===a)c='wrong';
+   const lab=tkp?`<span class="w">${x.w[j]} poin</span>`:(j===best?'<span class="w">Kunci</span>':(j===a?'<span class="w">Jawabanmu</span>':''));
+   const you=tkp&&j===a?' (jawabanmu)':'';
+   return `<div class="ro ${c}"><span class="k">${L[j]}</span><span>${esc(o)}${you}</span>${lab}</div>`}).join('');
+  return `<article class="card rev"><div class="qhead"><span><span class="tag">${x.s}</span> <b style="margin-left:6px">Soal ${i+1}</b></span>${res}</div><p class="qtext">${esc(x.q)}</p>${opts}<div class="expl"><b>Pembahasan.</b> ${esc(x.p)}</div></article>`}).join('')
+  :'<p class="muted">Tidak ada soal di kategori ini. Mantap!</p>';
+}
+$('filters').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;filt=b.dataset.f;drawReview()});
+$('again').onclick=()=>{showHist();show('vStart')};
+}
+</script>
+</body>
+</html>
