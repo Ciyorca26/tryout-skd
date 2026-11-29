@@ -105,7 +105,7 @@ function handle(e){
 async function boot(){
   if (!CONFIG_OK) return show('vSetup');
   try {
-    const email = await ensureSession();
+    const email = await ensureSession(true);
     if (email === 'login') return show('vLogin');
     $('who').textContent = email; $('logout').classList.remove('hide');
     $('adminSql').textContent = `insert into public.admins (user_id)\nselect id from auth.users where email = '${email.replace(/'/g, "''")}';`;
@@ -125,7 +125,7 @@ $('tabs').addEventListener('click', e => {
 function buyerMsg(list){
   const site = location.origin + location.pathname.replace(/admin\.html$/, '');
   const head = list.length === 1 ? `Kode akses kamu: ${list[0]}` : `Kode akses kamu:\n${list.map(c => '• ' + c).join('\n')}`;
-  return `Terima kasih sudah membeli ${BRAND}!\n\n${head}\n\nCara pakai:\n1. Buka ${site}\n2. Masuk dengan akun Google\n3. Masukkan kode di atas\n\n1 kode berlaku untuk 3 akun Google (kamu + 2 teman). Setiap akun dapat ${JUMLAH_TRYOUT} tryout. Bagikan kode ini hanya ke teman yang ikut patungan, karena setelah 3 akun memakainya kode akan terkunci.`;
+  return `Terima kasih sudah membeli ${BRAND}!\n\n${head}\n\nCara pakai:\n1. Buka ${site}\n2. Tekan "Masuk peserta", pilih "Pertama kali"\n3. Masukkan kode di atas, isi nama, dan buat PIN 4–6 angka\n\nTidak perlu akun Google atau email. Simpan nama & PIN-mu untuk masuk lagi (bisa dari HP mana saja).\n\n1 kode berlaku untuk 3 orang (kamu + 2 teman), masing-masing dengan nama & PIN sendiri. Setiap orang dapat ${JUMLAH_TRYOUT} tryout. Bagikan kode ini hanya ke teman yang ikut patungan, karena setelah 3 orang mendaftar kode akan terkunci.`;
 }
 $('genForm').addEventListener('submit', async e => {
   e.preventDefault();
@@ -144,21 +144,27 @@ function drawCodes(){
   const q = $('search').value.trim().toLowerCase();
   const used = codes.reduce((a, c) => a + c.seats.length, 0);
   const full = codes.filter(c => c.seats.length >= c.max).length;
-  $('stats').innerHTML = `<div><b>${codes.length}</b>kode terjual</div><div><b>${used}</b>akun aktif</div><div><b>${full}</b>kode penuh</div>`;
-  const rows = codes.filter(c => !q || [c.code, c.note || '', ...c.seats.map(s => s.email)].join(' ').toLowerCase().includes(q));
+  $('stats').innerHTML = `<div><b>${codes.length}</b>kode terjual</div><div><b>${used}</b>peserta</div><div><b>${full}</b>kode penuh</div>`;
+  const rows = codes.filter(c => !q || [c.code, c.note || '', ...c.seats.map(s => s.name)].join(' ').toLowerCase().includes(q));
   $('codes').innerHTML = rows.length ? rows.map(c => `<tr>
     <td data-l="Kode"><span class="code">${esc(c.code)}</span> <button class="x" title="Salin" aria-label="Salin kode" data-copy="${esc(c.code)}">⧉</button></td>
     <td data-l="Catatan">${esc(c.note || '—')}</td>
     <td data-l="Dipakai">${c.seats.length}/${+c.max}</td>
-    <td data-l="Peserta">${c.seats.length ? c.seats.map(s => `<div class="seat"><span>${esc(s.email)} <span class="muted">(${+s.done})</span></span><button class="x" aria-label="Lepas ${esc(s.email)}" data-code="${esc(c.code)}" data-email="${esc(s.email)}">✕</button></div>`).join('') : '<span class="muted">Belum dipakai</span>'}</td>
+    <td data-l="Peserta">${c.seats.length ? c.seats.map(s => `<div class="seat"><span>${esc(s.name)} <span class="muted">(${+s.done} selesai${s.locked ? ' · terkunci' : ''}${s.reset ? ' · PIN direset' : ''})</span></span><span><button class="btn sm" data-act="pin" data-code="${esc(c.code)}" data-name="${esc(s.name)}">Reset PIN</button> <button class="x" aria-label="Lepas ${esc(s.name)}" data-act="del" data-code="${esc(c.code)}" data-name="${esc(s.name)}">✕</button></span></div>`).join('') : '<span class="muted">Belum dipakai</span>'}</td>
   </tr>`).join('') : '<tr><td colspan="4" class="muted">Belum ada kode.</td></tr>';
 }
 $('search').addEventListener('input', drawCodes);
 $('codes').addEventListener('click', async e => {
   const c = e.target.closest('[data-copy]'); if (c) return copy(c.dataset.copy);
-  const b = e.target.closest('[data-email]'); if (!b) return;
-  if (!(await ask('Lepas akun dari kode?', `${b.dataset.email} akan dilepas dari ${b.dataset.code} sehingga kursinya bisa dipakai akun lain. Riwayat tryout akun itu tetap tersimpan. Gunakan hanya untuk kasus salah akun.`, 'Lepas'))) return;
-  try { await rpc('admin_remove_seat', { p_code: b.dataset.code, p_email: b.dataset.email }); toast('Akun dilepas'); await loadCodes(); } catch(err){ handle(err); }
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  const code = b.dataset.code, name = b.dataset.name;
+  if (b.dataset.act === 'pin'){
+    if (!(await ask('Reset PIN?', `PIN milik ${name} (${code}) akan dihapus. Setelah itu ${name} masuk lewat "Sudah pernah daftar" dengan kode + nama, dan PIN yang ia ketik menjadi PIN barunya. Skor tetap aman.`, 'Reset PIN'))) return;
+    try { await rpc('admin_reset_pin', { p_code: code, p_name: name }); toast('PIN direset. Minta peserta masuk dan buat PIN baru.'); await loadCodes(); } catch(err){ handle(err); }
+    return;
+  }
+  if (!(await ask('Lepas peserta dari kode?', `${name} akan dilepas dari ${code} sehingga kursinya bisa dipakai orang lain. Gunakan hanya untuk kasus salah daftar.`, 'Lepas'))) return;
+  try { await rpc('admin_remove_seat', { p_code: code, p_name: name }); toast('Peserta dilepas'); await loadCodes(); } catch(err){ handle(err); }
 });
 
 // ---------- PAKET ----------

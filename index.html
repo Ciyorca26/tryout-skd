@@ -21,6 +21,9 @@
 .ld{--lred:light-dark(#1d4ed8,#7aa2ff);--ldeep:#0b1f4b;--lsoft:light-dark(#eef4ff,#16223f);--lband:light-dark(#f5f8fe,#0f1524);background:var(--card)}
 .ld .herobg{background:radial-gradient(900px 480px at 85% 10%,light-dark(#e3ecff,#14223f),transparent 70%),radial-gradient(700px 400px at 0% 100%,light-dark(#f1f6ff,#101a30),transparent 70%)}
 body[data-view=vLogin] .bar, body[data-view=vLogin] main{display:none}
+.mtabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#eef2f9;padding:5px;border-radius:14px;margin:14px 0 6px}
+.mtabs button{border:0;background:none;padding:11px 8px;border-radius:10px;font:inherit;font-weight:700;color:#5b6475;cursor:pointer}
+.mtabs button.on{background:#fff;color:var(--brand);box-shadow:0 1px 4px rgba(15,30,70,.12)}
 .ld a{color:inherit}
 .ld .in{max-width:1180px;margin:0 auto;padding:0 max(4vw,16px)}
 .ld nav{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
@@ -126,7 +129,7 @@ body[data-view=vLogin] .bar, body[data-view=vLogin] main{display:none}
     <a class="btnl p" href="gratis.html">Coba Mini Tryout Gratis</a>
     <a class="btnl" href="#harga">Lihat Paket · Rp49rb</a>
    </div>
-   <p class="sub">Sudah punya kode akses? <button class="js-login">Masuk dengan Google</button></p>
+   <p class="sub">Sudah punya kode akses? <button class="js-login">Masuk peserta</button></p>
   </div>
   <div class="mock" aria-label="Contoh tampilan ujian">
    <div class="phone"><div class="scr">
@@ -157,8 +160,8 @@ body[data-view=vLogin] .bar, body[data-view=vLogin] main{display:none}
    <div class="fc"><div class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg></div><h3>Tampilan ala CAT</h3><p>Timer hitung mundur, panel nomor soal, tanda ragu-ragu, dan navigasi seperti ujian sesungguhnya.</p></div>
    <div class="fc"><div class="ic"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></div><h3>Skor &amp; passing grade otomatis</h3><p>Skor per subtes langsung keluar dan dibandingkan dengan passing grade TWK 65, TIU 80, TKP 166.</p></div>
    <div class="fc"><div class="ic"><svg viewBox="0 0 24 24"><path d="M4 19.5V5a2 2 0 0 1 2-2h14v16H6a2 2 0 0 0-2 2z"/><path d="M8 7h8M8 11h6"/></svg></div><h3>Pembahasan setiap soal</h3><p>Lihat jawabanmu, kunci, dan penjelasannya. Untuk TKP, terlihat nilai <span style="white-space:nowrap">1–5</span> setiap pilihan.</p></div>
-   <div class="fc"><div class="ic"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M15 15c3 0 6 1.8 6 5"/></svg></div><h3>Satu paket untuk 3 orang</h3><p>Satu kode akses berlaku untuk 3 akun Google. Patungan bersama teman, lebih hemat.</p></div>
-   <div class="fc"><div class="ic"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div><h3>Akses aman &amp; adil</h3><p>Login dengan Google, setiap paket hanya bisa dikerjakan sekali per akun, dan waktu dihitung di server.</p></div>
+   <div class="fc"><div class="ic"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M15 15c3 0 6 1.8 6 5"/></svg></div><h3>Satu paket untuk 3 orang</h3><p>Satu kode akses berlaku untuk 3 orang, masing-masing dengan nama &amp; PIN sendiri. Patungan bersama teman, lebih hemat.</p></div>
+   <div class="fc"><div class="ic"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div><h3>Akses aman &amp; adil</h3><p>Tanpa akun Google atau email. Cukup kode + PIN pribadi, setiap paket hanya bisa dikerjakan sekali per orang, dan waktu dihitung di server.</p></div>
    <div class="fc"><div class="ic"><svg viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg></div><h3>Tanpa instal aplikasi</h3><p>Cukup buka di browser HP atau laptop. Jawaban tersimpan otomatis selama mengerjakan.</p></div>
   </div>
  </div></section>
@@ -169,7 +172,7 @@ body[data-view=vLogin] .bar, body[data-view=vLogin] main{display:none}
   <div class="steps">
    <div class="st"><h3>Order via WhatsApp</h3><p>Hubungi admin Ciyostore dan bayar Rp49.000 lewat QRIS.</p></div>
    <div class="st"><h3>Terima kode akses</h3><p>Admin mengirim kode dan panduan setelah pembayaran diterima.</p></div>
-   <div class="st"><h3>Masuk &amp; aktifkan</h3><p>Masuk dengan akun Google, masukkan kode, lalu bagikan ke 2 temanmu.</p></div>
+   <div class="st"><h3>Masuk &amp; aktifkan</h3><p>Masukkan kode, isi nama, dan buat PIN. Lalu bagikan kode ke 2 temanmu.</p></div>
    <div class="st"><h3>Kerjakan &amp; evaluasi</h3><p>Kerjakan 3 paket tryout, lihat skor, dan pelajari pembahasannya.</p></div>
   </div>
  </div></section>
@@ -181,7 +184,7 @@ body[data-view=vLogin] .bar, body[data-view=vLogin] main{display:none}
    <div class="pc">
     <span class="tag">Paket Tryout SKD CPNS</span>
     <div class="amt">Rp49.000</div>
-    <div class="per">untuk 3 orang (3 akun Google)</div>
+    <div class="per">untuk 3 orang</div>
     <ul>
      <li>3 paket tryout, masing-masing <span style="white-space:nowrap">110 soal</span></li>
      <li>Waktu 100 menit per paket, format CAT</li>
@@ -206,10 +209,10 @@ body[data-view=vLogin] .bar, body[data-view=vLogin] main{display:none}
   <h2 class="t">Pertanyaan yang sering ditanyakan</h2>
   <p class="ts">Masih ada yang ingin ditanyakan? Hubungi admin lewat WhatsApp.</p>
   <details><summary>Apakah ini soal asli dari BKN?</summary><p>Bukan. Soal merupakan soal latihan yang disusun mengikuti kisi-kisi SKD terbaru, dengan komposisi dan format sesuai ketentuan yang berlaku (30 TWK, 35 TIU, 45 TKP), serta sistem penilaian dan passing grade resmi. Kami tidak menjual soal bocoran dan tidak berafiliasi dengan BKN.</p></details>
-  <details><summary>Bagaimana cara berbagi dengan 2 teman?</summary><p>Setelah kode aktif di akunmu, bagikan kode yang sama ke 2 teman. Masing-masing masuk dengan akun Google sendiri lalu memasukkan kode. Setelah dipakai 3 akun, kode otomatis terkunci.</p></details>
+  <details><summary>Bagaimana cara berbagi dengan 2 teman?</summary><p>Bagikan kode yang sama ke 2 teman. Masing-masing mendaftar dengan nama dan PIN sendiri. Setelah dipakai 3 orang, kode otomatis terkunci.</p></details>
   <details><summary>Apakah tryout bisa diulang?</summary><p>Setiap paket bisa dikerjakan satu kali per akun, seperti ujian sungguhan. Setelah selesai, kamu tetap bisa membuka hasil dan pembahasannya kapan saja.</p></details>
   <details><summary>Perlu instal aplikasi?</summary><p>Tidak perlu. Semua berjalan di browser HP atau laptop. Pastikan koneksi internet stabil saat mengerjakan.</p></details>
-  <details><summary>Kenapa saat login muncul alamat "supabase.co"?</summary><p>Itu alamat server database yang kami gunakan untuk menyimpan akun dan hasil tryout dengan aman. Login tetap melalui akun Google milikmu, dan kami hanya menerima nama serta email.</p></details>
+  <details><summary>Perlu akun Google atau email?</summary><p>Tidak. Cukup kode akses, nama, dan PIN 4–6 angka yang kamu buat sendiri. Kamu bisa masuk lagi dari HP mana saja dengan kode, nama, dan PIN yang sama. Kalau lupa PIN, hubungi admin via WhatsApp untuk direset. Skormu tetap aman.</p></details>
   <details><summary>Bagaimana jika ada kendala saat mengerjakan?</summary><p>Jawaban tersimpan otomatis. Jika koneksi terputus, buka lagi webnya dan pilih Lanjutkan. Untuk kendala lain, hubungi admin lewat WhatsApp dan kirimkan tangkapan layarnya.</p></details>
  </div></section>
 
@@ -237,19 +240,27 @@ body[data-view=vLogin] .bar, body[data-view=vLogin] main{display:none}
  <section id="vLoad"><div class="spinner" aria-label="Memuat"></div></section>
 
  <section id="vReplaced" class="narrow card pad hide">
-  <h2>Akun dipakai di perangkat lain</h2>
-  <p class="muted">Satu akun hanya bisa aktif di satu perangkat. Jika kamu melanjutkan di sini, perangkat lain akan otomatis keluar. Waktu tryout yang sedang berjalan tetap dihitung.</p>
-  <button class="btn pri full" id="takeover">Pakai di perangkat ini</button>
+  <h2>Kamu masuk di perangkat lain</h2>
+  <p class="muted">Satu peserta hanya bisa aktif di satu perangkat. Kodemu baru saja dipakai masuk di perangkat lain, jadi perangkat ini otomatis keluar. Kalau ingin memakai perangkat ini, masuk lagi dengan kode, nama, dan PIN.</p>
+  <button class="btn pri full" id="takeover">Masuk lagi di perangkat ini</button>
  </section>
 
- <section id="vRedeem" class="narrow card pad hide">
-  <h2>Masukkan kode akses</h2>
-  <p class="muted">Kode didapat setelah pembelian. Satu kode berlaku untuk 3 akun Google berbeda.</p>
-  <form id="redeemForm">
+ <section id="vMasuk" class="narrow card pad hide">
+  <button class="btn sm" id="backLanding" type="button">← Kembali</button>
+  <h2 style="margin-top:14px">Masuk peserta</h2>
+  <div class="mtabs" role="tablist">
+   <button type="button" class="on" data-m="join" role="tab">Pertama kali</button>
+   <button type="button" data-m="login" role="tab">Sudah pernah daftar</button>
+  </div>
+  <form id="seatForm" autocomplete="off">
    <div class="field"><label for="codeIn">Kode akses</label><input id="codeIn" class="code" placeholder="TO-XXXXXXX" autocomplete="off" autocapitalize="characters" required maxlength="20"></div>
-   <button class="btn pri full" type="submit">Aktifkan</button>
+   <div class="field"><label for="nameIn">Nama</label><input id="nameIn" placeholder="Contoh: Sari" required minlength="2" maxlength="30" autocomplete="off"><small class="muted" id="nameHint">Nama ini dipakai untuk masuk lagi nanti.</small></div>
+   <div class="field"><label for="pinIn">PIN (4–6 angka)</label><input id="pinIn" type="password" inputmode="numeric" pattern="[0-9]{4,6}" minlength="4" maxlength="6" required autocomplete="off" placeholder="••••"></div>
+   <div class="field" id="pin2Wrap"><label for="pin2In">Ulangi PIN</label><input id="pin2In" type="password" inputmode="numeric" pattern="[0-9]{4,6}" minlength="4" maxlength="6" autocomplete="off" placeholder="••••"></div>
+   <button class="btn pri full" type="submit" id="seatBtn">Daftar &amp; mulai</button>
   </form>
-  <p class="note">Kode hanya bisa dipakai untuk satu akun Google per orang dan tidak bisa dipindah setelah aktif.</p>
+  <p class="note" id="seatNote">Simpan nama &amp; PIN-mu. Satu kode untuk 3 orang, masing-masing dengan nama dan PIN sendiri.</p>
+  <p class="note">Lupa PIN? <a class="js-wa" href="#" target="_blank" rel="noopener">Hubungi admin via WhatsApp</a> untuk direset.</p>
  </section>
 
  <section id="vHome" class="hide">
@@ -308,7 +319,7 @@ body[data-view=vLogin] .bar, body[data-view=vLogin] main{display:none}
 <script src="lib.js"></script>
 <script>
 {
-const VIEWS = ['vSetup','vLoad','vLogin','vReplaced','vRedeem','vHome','vExam','vRes'];
+const VIEWS = ['vSetup','vLoad','vLogin','vReplaced','vMasuk','vHome','vExam','vRes'];
 let st = null, ex = null, last = null, tick = null, saveT = null, saving = false, dirty = false, finishing = false, filt = 'all';
 
 $('brand').textContent = BRAND;
@@ -318,6 +329,7 @@ function show(v){ VIEWS.forEach(x => $(x).classList.toggle('hide', x !== v)); do
 function handle(e){
   if (e.code === 'SESSION_REPLACED'){ stopExam(); show('vReplaced'); return; }
   if (e.code === 'NOT_LOGGED_IN'){ stopExam(); show('vLogin'); return; }
+  if (e.code === 'BELUM_PUNYA_AKSES'){ stopExam(); openMasuk('join'); return; }
   toast(e.message || 'Terjadi kesalahan');
 }
 function stopExam(){ clearInterval(tick); clearTimeout(saveT); }
@@ -326,9 +338,8 @@ async function boot(){
   if (!CONFIG_OK) return show('vSetup');
   show('vLoad');
   try {
-    const email = await ensureSession();
-    if (email === 'login') return show('vLogin');
-    $('who').textContent = email; $('logout').classList.remove('hide');
+    const s = await ensureSession();
+    if (s === 'login') return show('vLogin');
     await home();
   } catch(e){ handle(e); }
 }
@@ -338,7 +349,8 @@ async function home(){
   show('vLoad');
   st = await rpc('my_status');
   $('adminLink').classList.toggle('hide', !st.admin);
-  if (!st.code) return show('vRedeem');
+  if (!st.code) return openMasuk('join');
+  $('who').textContent = st.name || ''; $('logout').classList.remove('hide');
   $('hCode').textContent = st.code;
   $('hUsed').textContent = `${st.used} dari ${st.max} akun sudah memakai kode ini`;
   $('pkgs').innerHTML = st.packages.length ? st.packages.map(p => {
@@ -355,22 +367,40 @@ async function home(){
   show('vHome');
 }
 
-document.querySelectorAll('.js-login').forEach(b => b.onclick = signIn);
-$('logout').onclick = async () => { if (ex && !(await ask('Keluar?', 'Waktu tryout tetap berjalan walaupun kamu keluar.', 'Keluar'))) return; signOut(); };
-$('takeover').onclick = async () => { try { await claim(); await home(); } catch(e){ handle(e); } };
+let mode = 'join';
+function setMode(m){
+  mode = m;
+  document.querySelectorAll('.mtabs button').forEach(b => b.classList.toggle('on', b.dataset.m === m));
+  $('pin2Wrap').classList.toggle('hide', m !== 'join'); $('pin2In').required = m === 'join';
+  $('seatBtn').textContent = m === 'join' ? 'Daftar & mulai' : 'Masuk';
+  $('nameHint').textContent = m === 'join' ? 'Nama ini dipakai untuk masuk lagi nanti.' : 'Tulis nama persis seperti saat pertama daftar.';
+  $('seatNote').classList.toggle('hide', m !== 'join');
+}
+function openMasuk(m){ setMode(m || mode); $('logout').classList.add('hide'); show('vMasuk'); }
+document.querySelectorAll('.js-login').forEach(b => b.onclick = () => openMasuk(ls.get('skd_joined') ? 'login' : 'join'));
+document.querySelectorAll('.mtabs button').forEach(b => b.onclick = () => setMode(b.dataset.m));
+$('backLanding').onclick = () => show('vLogin');
+$('logout').onclick = async () => { if (ex && !(await ask('Keluar?', 'Waktu tryout tetap berjalan walaupun kamu keluar.', 'Keluar'))) return; await sb.auth.signOut(); ls.del(TOK); stopExam(); ex = null; $('logout').classList.add('hide'); $('who').textContent = ''; show('vLogin'); };
+$('takeover').onclick = () => openMasuk('login');
 
-$('redeemForm').addEventListener('submit', async e => {
-  e.preventDefault();
-  const code = $('codeIn').value.trim();
-  if (!code) return;
+let busy = false;
+$('seatForm').addEventListener('submit', async e => {
+  e.preventDefault(); if (busy) return;
+  const code = $('codeIn').value.trim(), name = $('nameIn').value.trim(), pin = $('pinIn').value.trim();
+  if (!/^[0-9]{4,6}$/.test(pin)) return toast(MSG.PIN_TIDAK_VALID);
+  if (mode === 'join' && pin !== $('pin2In').value.trim()) return toast('Ulangi PIN belum sama.');
+  busy = true; $('seatBtn').disabled = true;
   try {
-    const r = await rpc('redeem_voucher', { p_code: code });
-    toast(`Kode aktif. ${r.used} dari ${r.max} akun sudah memakai kode ini.`);
+    const r = await seatAuth(mode, code, name, pin);
+    ls.set('skd_joined', '1');
+    $('pinIn').value = ''; $('pin2In').value = '';
+    toast(mode === 'join' ? `Berhasil! ${r.used} dari ${r.max} orang sudah memakai kode ini.` : 'Berhasil masuk.');
     await home();
-  } catch(err){ handle(err); }
+  } catch(err){ toast(err.message || 'Terjadi kesalahan'); }
+  finally { busy = false; $('seatBtn').disabled = false; }
 });
 
-$('shareCode').onclick = () => copy(`Yuk latihan SKD bareng! Pakai kode akses ${st.code} di ${location.origin + location.pathname} (masuk pakai akun Google). Satu kode untuk 3 orang, masing-masing dapat ${JUMLAH_TRYOUT} tryout.`);
+$('shareCode').onclick = () => copy(`Yuk latihan SKD bareng! Pakai kode akses ${st.code} di ${location.origin + location.pathname} — pilih "Masuk peserta" → "Pertama kali", isi nama dan buat PIN sendiri (tanpa akun Google). Satu kode untuk 3 orang, masing-masing dapat ${JUMLAH_TRYOUT} tryout.`);
 
 $('pkgs').addEventListener('click', async e => {
   const b = e.target.closest('button[data-act]'); if (!b) return;
@@ -394,7 +424,7 @@ async function startExam(pid){
     finishing = false; dirty = false;
     const first = ex.qs.findIndex(q => ex.ans[q.id] === undefined);
     ex.cur = first < 0 ? 0 : first;
-    const mark = esc(st && st.email || '').replace(/[&<>"']/g, '');
+    const mark = esc(st ? `${st.name || ''} · ${st.code || ''}` : '').replace(/[&<>"']/g, '');
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="300" height="150"><text x="10" y="85" transform="rotate(-20 150 75)" font-family="sans-serif" font-size="15" fill="#000">${mark}</text></svg>`;
     $('wm').style.backgroundImage = `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
     setSave('Jawaban tersimpan otomatis');
