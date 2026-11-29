@@ -3,13 +3,230 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Tryout SKD CPNS</title>
+<title>Ciyostore · Tryout SKD CPNS Berbasis CAT</title>
+<meta name="description" content="Simulasi SKD CPNS berbasis CAT: 3 paket × 110 soal, skor dan pembahasan langsung keluar. Rp49.000 untuk 3 orang. Coba mini tryout gratis.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <header class="bar"><b id="brand">Simulasi SKD CPNS</b><span class="sp"></span><span class="who" id="who"></span><a href="admin.html" id="adminLink" class="hide">Admin</a><button id="logout" class="hide">Keluar</button></header>
+
+<style>
+/* VOICE: lembaga bimbel yang serius tapi hangat; jujur, tanpa klaim berlebihan
+   IDEA: brosur resmi persiapan SKD + layar CAT sungguhan sebagai bukti produk
+   PICTURE: mockup HP berisi tampilan ujian CAT dan kartu skor yang melayang
+   COLOUR and TYPE: putih, biru tua #0b1f4b dan biru royal #1d4ed8, langit muda sebagai latar lembut; Plus Jakarta Sans
+   LAYOUT: navigasi, hero 2 kolom, pita fakta, fitur, cara kerja, harga, FAQ, ajakan akhir, footer */
+.ld{--lred:light-dark(#1d4ed8,#7aa2ff);--ldeep:#0b1f4b;--lsoft:light-dark(#eef4ff,#16223f);--lband:light-dark(#f5f8fe,#0f1524);background:var(--card)}
+.ld .herobg{background:radial-gradient(900px 480px at 85% 10%,light-dark(#e3ecff,#14223f),transparent 70%),radial-gradient(700px 400px at 0% 100%,light-dark(#f1f6ff,#101a30),transparent 70%)}
+body[data-view=vLogin] .bar, body[data-view=vLogin] main{display:none}
+.ld a{color:inherit}
+.ld .in{max-width:1180px;margin:0 auto;padding:0 max(4vw,16px)}
+.ld nav{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.ld nav .in{display:flex;align-items:center;gap:18px;min-height:64px}
+.ld .logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:19px;text-decoration:none}
+.ld .logo i{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,#0b1f4b,#1d4ed8);display:grid;place-items:center;color:#fff;font-style:normal;font-size:18px}
+.ld nav .lk{display:flex;gap:20px;margin-left:auto}
+.ld nav .lk a{text-decoration:none;font-weight:600;color:var(--mute);font-size:15px}
+.ld .btnl{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:12px 22px;border-radius:12px;font-weight:700;font-size:16px;text-decoration:none;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.ld .btnl.p{background:var(--lred);border-color:var(--lred);color:#fff;box-shadow:0 10px 24px rgba(29,78,216,.25)}
+.ld .btnl.sm{min-height:40px;padding:8px 16px;font-size:14px}
+.ld .hero{padding-top:clamp(36px,6vw,80px);padding-bottom:clamp(30px,5vw,60px);display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:40px;align-items:center}
+.ld .pill{display:inline-flex;gap:8px;align-items:center;padding:7px 14px;border-radius:999px;background:var(--lsoft);color:var(--lred);font-weight:700;font-size:14px}
+.ld h1{font-size:clamp(34px,5.2vw,54px);line-height:1.06;letter-spacing:-.025em;margin:16px 0 14px;text-wrap:balance}
+.ld h1 span{color:var(--lred)}
+.ld .lead{font-size:18px;color:var(--mute);max-width:560px;margin:0 0 24px}
+.ld .ctas{display:flex;gap:12px;flex-wrap:wrap}
+.ld .sub{margin-top:16px;font-size:14px;color:var(--mute)}
+.ld .sub button{background:none;border:0;color:var(--lred);font-weight:700;padding:0;cursor:pointer;font:inherit;text-decoration:underline}
+/* mockup */
+.ld .mock{position:relative;justify-self:center;width:min(330px,82vw)}
+.ld .phone{border-radius:38px;background:#111522;padding:12px;box-shadow:0 30px 60px rgba(20,30,60,.25)}
+.ld .scr{border-radius:28px;background:#fff;color:#121826;overflow:hidden}
+.ld .sb{background:linear-gradient(120deg,#0b1f4b,#1d4ed8);color:#fff;padding:14px 16px;display:flex;justify-content:space-between;font-weight:700;font-size:14px}
+.ld .tm{font-variant-numeric:tabular-nums;background:rgba(255,255,255,.18);padding:2px 10px;border-radius:999px}
+.ld .qb{padding:16px}
+.ld .tg{display:inline-block;background:#e6edf8;color:#24477f;font-weight:700;font-size:12px;padding:3px 9px;border-radius:999px}
+.ld .qt{font-size:14px;font-weight:600;margin:10px 0 12px;line-height:1.45}
+.ld .op{display:flex;gap:8px;align-items:center;border:1.5px solid #dfe3ea;border-radius:10px;padding:8px 10px;margin:6px 0;font-size:13px}
+.ld .op b{width:22px;height:22px;border-radius:6px;display:grid;place-items:center;background:#f4f5f7;font-size:12px;flex:none}
+.ld .op.s{border-color:#24477f;background:#e6edf8}.ld .op.s b{background:#24477f;color:#fff}
+.ld .gr{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;padding:0 16px 18px}
+.ld .gr i{height:18px;border-radius:4px;background:#e6e9ef}.ld .gr i.a{background:#24477f}.ld .gr i.f{background:#a86400}
+.ld .float{margin:18px auto 0;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:18px;padding:14px 18px;box-shadow:0 16px 40px rgba(11,31,75,.12);display:flex;align-items:center;gap:14px;width:100%}
+.ld .float .ck{flex:none;width:44px;height:44px;border-radius:12px;background:light-dark(#e3f4ec,#14302a);color:#0f7a55;display:grid;place-items:center;font-weight:800;font-size:22px}
+.ld .float small{color:var(--mute);font-size:12px}
+.ld .float .n{font-size:17px;font-weight:800;line-height:1.25;margin:2px 0}
+.ld .float .ok{color:var(--mute);font-weight:600;font-size:13px}
+.ld .note2{text-align:center;font-size:12px;color:var(--mute);margin-top:12px}
+/* bands */
+.ld .facts2{background:linear-gradient(120deg,#0b1f4b,#1d4ed8);color:#fff}
+.ld .facts2 .in{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;padding-top:26px;padding-bottom:26px}
+.ld .facts2 b{display:block;font-size:clamp(26px,3.4vw,36px);line-height:1.1}
+.ld .facts2 span{font-size:14px;opacity:.9}
+.ld section.blk{padding:clamp(44px,6vw,80px) 0}
+.ld section.alt{background:var(--lband)}
+.ld h2.t{font-size:clamp(26px,3.6vw,38px);line-height:1.12;margin:0 0 10px;letter-spacing:-.02em;text-wrap:balance}
+.ld p.ts{color:var(--mute);margin:0 0 30px;font-size:17px;max-width:640px}
+.ld .feat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.ld .fc{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:24px;transition:transform .2s,box-shadow .2s}
+@media(hover:hover){.ld .fc:hover{transform:translateY(-3px);box-shadow:0 16px 36px rgba(11,31,75,.08)}}
+.ld .fc .ic{width:48px;height:48px;border-radius:14px;background:var(--lsoft);display:grid;place-items:center;margin-bottom:14px}
+.ld .fc .ic svg{width:26px;height:26px;stroke:var(--lred);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ld .fc h3{margin:0 0 6px;font-size:18px}.ld .fc p{margin:0;color:var(--mute);font-size:15px}
+.ld .steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;counter-reset:s}
+.ld .st{position:relative;padding:22px;border-radius:18px;background:var(--card);border:1px solid var(--line)}
+.ld .st::before{counter-increment:s;content:counter(s);display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--lred);color:#fff;font-weight:800;margin-bottom:12px}
+.ld .st h3{margin:0 0 6px;font-size:17px}.ld .st p{margin:0;color:var(--mute);font-size:15px}
+.ld .price{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:stretch}
+.ld .pc{border-radius:24px;padding:clamp(26px,3vw,34px);padding-top:clamp(34px,4vw,40px);background:var(--card);border:2px solid var(--lred);position:relative;box-shadow:0 20px 50px rgba(11,31,75,.08)}
+.ld .pc .tag{position:absolute;top:-14px;left:24px;background:linear-gradient(120deg,#0b1f4b,#1d4ed8);color:#fff;font-weight:700;font-size:13px;padding:5px 12px;border-radius:999px}
+.ld .pc .amt{font-size:clamp(42px,6vw,56px);font-weight:800;line-height:1;margin:8px 0 4px}
+.ld .pc .per{color:var(--mute);margin-bottom:18px}
+.ld .pc ul{list-style:none;padding:0;margin:0 0 22px}
+.ld .pc li{padding:8px 0 8px 30px;position:relative;border-bottom:1px solid var(--line)}
+.ld .pc li::before{content:"✓";position:absolute;left:4px;color:#0f7a55;font-weight:800}
+.ld .calc{border-radius:24px;padding:clamp(22px,3vw,34px);background:var(--lsoft)}
+.ld .calc .row{display:flex;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px dashed var(--line);font-size:17px}
+.ld .calc .row b{white-space:nowrap}
+.ld .calc .big{font-size:clamp(34px,5vw,46px);font-weight:800;color:var(--lred);margin-top:14px;line-height:1}
+.ld details{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:0 20px;margin-bottom:10px}
+.ld summary{cursor:pointer;font-weight:700;padding:18px 0;list-style:none;display:flex;justify-content:space-between;gap:12px;font-size:16px}
+.ld summary::after{content:"+";font-size:22px;color:var(--lred);line-height:1}
+.ld details[open] summary::after{content:"–"}
+.ld details p{margin:0 0 18px;color:var(--mute)}
+.ld .final{background:radial-gradient(800px 300px at 50% 0%,#1d4ed8,transparent 75%),#0b1f4b;color:#fff;text-align:center}
+.ld .final h2.t{color:#fff}.ld .final p.ts{color:#c9cfdb;margin:0 auto 26px}
+.ld .final .ctas{justify-content:center}
+.ld .final .btnl.p{background:#fff;border-color:#fff;color:#0b1f4b;box-shadow:none}
+.ld footer{padding:34px 0 40px;font-size:14px;color:var(--mute)}
+.ld footer .in{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr);gap:24px}
+.ld footer h4{margin:0 0 8px;color:var(--ink);font-size:15px}
+.ld footer a{display:block;text-decoration:none;padding:3px 0}
+.ld .disc{border-top:1px solid var(--line);margin-top:24px;padding-top:18px;font-size:13px}
+@media(max-width:900px){.ld .feat,.ld .steps{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.ld .price{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){.ld .hero{grid-template-columns:minmax(0,1fr)}.ld nav .lk{display:none}.ld .facts2 .in{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .ld footer .in{grid-template-columns:minmax(0,1fr)}.ld nav .in .btnl.sm{margin-left:auto}}
+@media(max-width:560px){.ld .feat,.ld .steps{grid-template-columns:minmax(0,1fr)}.ld .ctas .btnl{flex:1 1 100%}}
+</style>
+<section id="vLogin" class="ld hide">
+ <nav><div class="in">
+  <a class="logo" href="#"><i>C</i>Ciyostore</a>
+  <div class="lk"><a href="#fitur">Fitur</a><a href="#cara">Cara kerja</a><a href="#harga">Harga</a><a href="#faq">FAQ</a></div>
+  <button class="btnl sm js-login">Masuk</button>
+ </div></nav>
+
+ <div class="herobg"><div class="in hero">
+  <div>
+   <span class="pill">Format SKD terbaru · 110 soal · 100 menit</span>
+   <h1>Simulasi SKD CPNS berbasis CAT, <span>skor langsung keluar</span></h1>
+   <p class="lead">Latihan TWK, TIU, dan TKP dengan sistem penilaian dan passing grade sesuai ketentuan SKD. Setiap soal dilengkapi pembahasan, bisa dikerjakan dari HP atau laptop tanpa instal aplikasi.</p>
+   <div class="ctas">
+    <a class="btnl p" href="gratis.html">Coba Mini Tryout Gratis</a>
+    <a class="btnl" href="#harga">Lihat Paket · Rp49rb</a>
+   </div>
+   <p class="sub">Sudah punya kode akses? <button class="js-login">Masuk dengan Google</button></p>
+  </div>
+  <div class="mock" aria-label="Contoh tampilan ujian">
+   <div class="phone"><div class="scr">
+    <div class="sb"><span>Tryout 1</span><span class="tm">87:42</span></div>
+    <div class="qb">
+     <span class="tg">TIU · Soal 37</span>
+     <p class="qt">Lanjutkan deret berikut: 1, 2, 4, 7, 11, …</p>
+     <div class="op"><b>A</b>14</div><div class="op"><b>B</b>15</div><div class="op s"><b>C</b>16</div><div class="op"><b>D</b>17</div><div class="op"><b>E</b>18</div>
+    </div>
+    <div class="gr" aria-hidden="true"><i class="a"></i><i class="a"></i><i class="a"></i><i class="f"></i><i class="a"></i><i class="a"></i><i></i><i class="a"></i><i class="a"></i><i></i><i class="a"></i><i class="a"></i><i class="a"></i><i></i><i class="a"></i><i class="a"></i></div>
+   </div></div>
+   <div class="float"><div class="ck">✓</div><div><small>Begitu selesai, langsung tampil</small><div class="n">Skor TWK · TIU · TKP</div><div class="ok">+ status passing grade &amp; pembahasan</div></div></div>
+   <p class="note2">Contoh tampilan ujian</p>
+  </div>
+ </div></div>
+
+ <div class="facts2"><div class="in">
+  <div><b>330</b><span>soal latihan</span></div>
+  <div><b>3 paket</b><span>tryout lengkap</span></div>
+  <div><b>100 menit</b><span>per paket, seperti ujian</span></div>
+  <div><b>100%</b><span>soal dengan pembahasan</span></div>
+ </div></div>
+
+ <section class="blk" id="fitur"><div class="in">
+  <h2 class="t">Latihan yang terasa seperti hari ujian</h2>
+  <p class="ts">Dirancang agar kamu terbiasa dengan format, waktu, dan cara penilaian SKD sebelum hari H.</p>
+  <div class="feat">
+   <div class="fc"><div class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg></div><h3>Tampilan ala CAT</h3><p>Timer hitung mundur, panel nomor soal, tanda ragu-ragu, dan navigasi seperti ujian sesungguhnya.</p></div>
+   <div class="fc"><div class="ic"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></div><h3>Skor &amp; passing grade otomatis</h3><p>Skor per subtes langsung keluar dan dibandingkan dengan passing grade TWK 65, TIU 80, TKP 166.</p></div>
+   <div class="fc"><div class="ic"><svg viewBox="0 0 24 24"><path d="M4 19.5V5a2 2 0 0 1 2-2h14v16H6a2 2 0 0 0-2 2z"/><path d="M8 7h8M8 11h6"/></svg></div><h3>Pembahasan setiap soal</h3><p>Lihat jawabanmu, kunci, dan penjelasannya. Untuk TKP, terlihat nilai <span style="white-space:nowrap">1–5</span> setiap pilihan.</p></div>
+   <div class="fc"><div class="ic"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M15 15c3 0 6 1.8 6 5"/></svg></div><h3>Satu paket untuk 3 orang</h3><p>Satu kode akses berlaku untuk 3 akun Google. Patungan bersama teman, lebih hemat.</p></div>
+   <div class="fc"><div class="ic"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div><h3>Akses aman &amp; adil</h3><p>Login dengan Google, setiap paket hanya bisa dikerjakan sekali per akun, dan waktu dihitung di server.</p></div>
+   <div class="fc"><div class="ic"><svg viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg></div><h3>Tanpa instal aplikasi</h3><p>Cukup buka di browser HP atau laptop. Jawaban tersimpan otomatis selama mengerjakan.</p></div>
+  </div>
+ </div></section>
+
+ <section class="blk alt" id="cara"><div class="in">
+  <h2 class="t">Cara mulai, cuma 4 langkah</h2>
+  <p class="ts">Dari pesan sampai mengerjakan tryout, biasanya selesai dalam hitungan menit.</p>
+  <div class="steps">
+   <div class="st"><h3>Order via WhatsApp</h3><p>Hubungi admin Ciyostore dan bayar Rp49.000 lewat QRIS.</p></div>
+   <div class="st"><h3>Terima kode akses</h3><p>Admin mengirim kode dan panduan setelah pembayaran diterima.</p></div>
+   <div class="st"><h3>Masuk &amp; aktifkan</h3><p>Masuk dengan akun Google, masukkan kode, lalu bagikan ke 2 temanmu.</p></div>
+   <div class="st"><h3>Kerjakan &amp; evaluasi</h3><p>Kerjakan 3 paket tryout, lihat skor, dan pelajari pembahasannya.</p></div>
+  </div>
+ </div></section>
+
+ <section class="blk" id="harga"><div class="in">
+  <h2 class="t">Satu harga, semua sudah termasuk</h2>
+  <p class="ts">Tanpa biaya tambahan dan tanpa langganan bulanan.</p>
+  <div class="price">
+   <div class="pc">
+    <span class="tag">Paket Tryout SKD CPNS</span>
+    <div class="amt">Rp49.000</div>
+    <div class="per">untuk 3 orang (3 akun Google)</div>
+    <ul>
+     <li>3 paket tryout, masing-masing <span style="white-space:nowrap">110 soal</span></li>
+     <li>Waktu 100 menit per paket, format CAT</li>
+     <li>Skor per subtes &amp; status passing grade</li>
+     <li>Pembahasan untuk setiap soal</li>
+     <li>Akses dari HP atau laptop</li>
+    </ul>
+    <div class="ctas"><a class="btnl p js-wa" href="#" target="_blank" rel="noopener">Order via WhatsApp</a><a class="btnl" href="gratis.html">Coba gratis dulu</a></div>
+   </div>
+   <div class="calc">
+    <h3 style="margin:0 0 8px">Kalau patungan bertiga</h3>
+    <div class="row"><span>Harga paket</span><b>Rp49.000</b></div>
+    <div class="row"><span>Dibagi 3 orang</span><b>±Rp16.300/orang</b></div>
+    <div class="row"><span>Setiap orang dapat</span><b>3 tryout</b></div>
+    <p style="margin:18px 0 0;color:var(--mute)">Biaya per orang untuk satu tryout lengkap hanya sekitar</p>
+    <div class="big">Rp5 ribuan</div>
+   </div>
+  </div>
+ </div></section>
+
+ <section class="blk alt" id="faq"><div class="in" style="max-width:860px">
+  <h2 class="t">Pertanyaan yang sering ditanyakan</h2>
+  <p class="ts">Masih ada yang ingin ditanyakan? Hubungi admin lewat WhatsApp.</p>
+  <details><summary>Apakah ini soal asli dari BKN?</summary><p>Bukan. Soal merupakan soal latihan yang disusun mengikuti kisi-kisi SKD terbaru, dengan komposisi dan format sesuai ketentuan yang berlaku (30 TWK, 35 TIU, 45 TKP), serta sistem penilaian dan passing grade resmi. Kami tidak menjual soal bocoran dan tidak berafiliasi dengan BKN.</p></details>
+  <details><summary>Bagaimana cara berbagi dengan 2 teman?</summary><p>Setelah kode aktif di akunmu, bagikan kode yang sama ke 2 teman. Masing-masing masuk dengan akun Google sendiri lalu memasukkan kode. Setelah dipakai 3 akun, kode otomatis terkunci.</p></details>
+  <details><summary>Apakah tryout bisa diulang?</summary><p>Setiap paket bisa dikerjakan satu kali per akun, seperti ujian sungguhan. Setelah selesai, kamu tetap bisa membuka hasil dan pembahasannya kapan saja.</p></details>
+  <details><summary>Perlu instal aplikasi?</summary><p>Tidak perlu. Semua berjalan di browser HP atau laptop. Pastikan koneksi internet stabil saat mengerjakan.</p></details>
+  <details><summary>Kenapa saat login muncul alamat "supabase.co"?</summary><p>Itu alamat server database yang kami gunakan untuk menyimpan akun dan hasil tryout dengan aman. Login tetap melalui akun Google milikmu, dan kami hanya menerima nama serta email.</p></details>
+  <details><summary>Bagaimana jika ada kendala saat mengerjakan?</summary><p>Jawaban tersimpan otomatis. Jika koneksi terputus, buka lagi webnya dan pilih Lanjutkan. Untuk kendala lain, hubungi admin lewat WhatsApp dan kirimkan tangkapan layarnya.</p></details>
+ </div></section>
+
+ <section class="blk final"><div class="in">
+  <h2 class="t">Ukur kesiapanmu sebelum hari ujian</h2>
+  <p class="ts">Mulai dari mini tryout gratis 15 soal. Tanpa daftar, skor dan pembahasan langsung keluar.</p>
+  <div class="ctas"><a class="btnl p" href="gratis.html">Coba Mini Tryout Gratis</a><a class="btnl js-wa" href="#" target="_blank" rel="noopener" style="background:transparent;color:#fff;border-color:rgba(255,255,255,.45)">Order Paket Lengkap</a></div>
+ </div></section>
+
+ <footer><div class="in">
+  <div><a class="logo" href="#" style="padding:0;margin-bottom:8px"><i>C</i>Ciyostore</a><p style="margin:0">Tryout SKD CPNS online, jasa &amp; template portofolio untuk fresh graduate dan pencari kerja.</p></div>
+  <div><h4>Tautan</h4><a href="gratis.html">Mini tryout gratis</a><a href="#harga">Harga</a><a href="#faq">FAQ</a><a href="privacy.html">Kebijakan Privasi</a></div>
+  <div><h4>Kontak</h4><a class="js-wa" href="#" target="_blank" rel="noopener">WhatsApp: 0851-1706-0317</a><a href="https://lynk.id/ciyorca" target="_blank" rel="noopener">Template portofolio: lynk.id/ciyorca</a><button class="js-login" style="background:none;border:0;padding:3px 0;color:inherit;font:inherit;cursor:pointer;text-align:left">Masuk peserta</button></div>
+ </div>
+ <div class="in"><p class="disc">Ciyostore adalah penyedia latihan soal mandiri dan tidak berafiliasi dengan Badan Kepegawaian Negara (BKN), KemenPANRB, maupun instansi pemerintah mana pun. Pendaftaran CPNS resmi hanya melalui sscasn.bkn.go.id.</p></div>
+ </footer>
+</section>
 
 <main class="wrap">
  <section id="vSetup" class="narrow card pad hide">
@@ -18,24 +235,6 @@
  </section>
 
  <section id="vLoad"><div class="spinner" aria-label="Memuat"></div></section>
-
- <section id="vLogin" class="hero hide">
-  <div>
-   <h1>Simulasi SKD CPNS Berbasis CAT</h1>
-   <p class="muted">Simulasi 110 soal TWK, TIU, dan TKP dalam 100 menit, dengan sistem penilaian dan passing grade sesuai ketentuan SKD. Hasil beserta pembahasan lengkap tersedia segera setelah ujian selesai.</p>
-   <div class="facts">
-    <div><strong id="nTo">3</strong><small>paket tryout</small></div>
-    <div><strong>3</strong><small>akun per kode</small></div>
-    <div><strong>110</strong><small>soal per paket</small></div>
-   </div>
-  </div>
-  <div class="card pad">
-   <h2>Masuk</h2>
-   <p class="muted">Gunakan akun Google. Setelah masuk, kamu akan diminta memasukkan kode akses.</p>
-   <button class="gbtn" id="google"><svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>Masuk dengan Google</button>
-      <p class="note">Belum punya kode? <a id="buy" href="#">Beli di sini</a> · <a href="gratis.html">Coba mini tryout gratis</a> · <a href="privacy.html">Kebijakan Privasi</a></p>
-  </div>
- </section>
 
  <section id="vReplaced" class="narrow card pad hide">
   <h2>Akun dipakai di perangkat lain</h2>
@@ -112,10 +311,10 @@
 const VIEWS = ['vSetup','vLoad','vLogin','vReplaced','vRedeem','vHome','vExam','vRes'];
 let st = null, ex = null, last = null, tick = null, saveT = null, saving = false, dirty = false, finishing = false, filt = 'all';
 
-$('brand').textContent = BRAND; document.title = BRAND;
-$('buy').href = BUY_URL; $('nTo').textContent = JUMLAH_TRYOUT;
+$('brand').textContent = BRAND;
+document.querySelectorAll('.js-wa').forEach(a => a.href = BUY_URL);
 
-function show(v){ VIEWS.forEach(x => $(x).classList.toggle('hide', x !== v)); scrollTo(0, 0); }
+function show(v){ VIEWS.forEach(x => $(x).classList.toggle('hide', x !== v)); document.body.dataset.view = v; scrollTo(0, 0); }
 function handle(e){
   if (e.code === 'SESSION_REPLACED'){ stopExam(); show('vReplaced'); return; }
   if (e.code === 'NOT_LOGGED_IN'){ stopExam(); show('vLogin'); return; }
@@ -156,7 +355,7 @@ async function home(){
   show('vHome');
 }
 
-$('google').onclick = signIn;
+document.querySelectorAll('.js-login').forEach(b => b.onclick = signIn);
 $('logout').onclick = async () => { if (ex && !(await ask('Keluar?', 'Waktu tryout tetap berjalan walaupun kamu keluar.', 'Keluar'))) return; signOut(); };
 $('takeover').onclick = async () => { try { await claim(); await home(); } catch(e){ handle(e); } };
 
