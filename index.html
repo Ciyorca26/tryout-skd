@@ -329,7 +329,7 @@ function show(v){ VIEWS.forEach(x => $(x).classList.toggle('hide', x !== v)); do
 function handle(e){
   if (e.code === 'SESSION_REPLACED'){ stopExam(); show('vReplaced'); return; }
   if (e.code === 'NOT_LOGGED_IN'){ stopExam(); show('vLogin'); return; }
-  if (e.code === 'BELUM_PUNYA_AKSES'){ stopExam(); openMasuk('join'); return; }
+  if (e.code === 'BELUM_PUNYA_AKSES'){ stopExam(); show('vLogin'); return; }
   toast(e.message || 'Terjadi kesalahan');
 }
 function stopExam(){ clearInterval(tick); clearTimeout(saveT); }
@@ -349,7 +349,7 @@ async function home(){
   show('vLoad');
   st = await rpc('my_status');
   $('adminLink').classList.toggle('hide', !st.admin);
-  if (!st.code) return openMasuk('join');
+  if (!st.code) return show('vLogin');
   $('who').textContent = st.name || ''; $('logout').classList.remove('hide');
   $('hCode').textContent = st.code;
   $('hUsed').textContent = `${st.used} dari ${st.max} akun sudah memakai kode ini`;
