@@ -142,3 +142,22 @@ async function copy(text){
   try { await navigator.clipboard.writeText(text); toast('Disalin'); }
   catch(e){ toast('Gagal menyalin, blok dan salin manual'); }
 }
+
+// --- Link beli tryout: diambil dari katalog produk (bisa diubah di admin) ---
+let _buyUrl = null;
+async function tryoutBuyUrl(){
+  if (_buyUrl) return _buyUrl;
+  try {
+    const r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/store_products`, { method: 'POST',
+      headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}`, 'Content-Type': 'application/json' }, body: '{}' });
+    const list = await r.json();
+    const p = Array.isArray(list) && list.find(x => x.category === 'tryout' && x.buy_url);
+    _buyUrl = (p && p.buy_url) || BUY_URL;
+  } catch(e){ _buyUrl = BUY_URL; }
+  return _buyUrl;
+}
+async function setBuyLinks(){
+  const els = document.querySelectorAll('.js-buy'); if (!els.length) return;
+  els.forEach(a => a.href = BUY_URL);
+  const u = await tryoutBuyUrl(); els.forEach(a => a.href = u);
+}

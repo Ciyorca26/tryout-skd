@@ -4,13 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Admin Tryout</title>
+<title>Admin Ciyostore</title>
+<link rel="icon" href="favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header class="bar"><b>Admin</b><span class="sp"></span><span class="who" id="who"></span><a href="index.html">Halaman peserta</a><button id="logout" class="hide">Keluar</button></header>
+<header class="bar"><b>Admin Ciyostore</b><span class="sp"></span><span class="who" id="who"></span><a href="index.html">Toko</a>&nbsp;&nbsp;<a href="tryout.html">Tryout</a><button id="logout" class="hide">Keluar</button></header>
 
 <main class="wrap">
  <section id="vSetup" class="narrow card pad hide"><h2>Isi config.js dulu</h2><p class="muted">Lihat README bagian "Hubungkan web ke Supabase".</p></section>
@@ -31,7 +32,7 @@
  </section>
 
  <section id="vMain" class="hide">
-  <div class="tabs" id="tabs"><button data-t="tCodes" class="on">Kode akses</button><button data-t="tPkgs">Paket & soal</button></div>
+  <div class="tabs" id="tabs"><button data-t="tCodes" class="on">Kode akses</button><button data-t="tOrders">Pesanan Lynk</button><button data-t="tProds">Produk toko</button><button data-t="tPkgs">Paket & soal</button></div>
 
   <!-- KODE -->
   <div id="tCodes">
@@ -53,6 +54,49 @@
      <div class="stats" id="stats"></div>
      <div class="field"><input id="search" placeholder="Cari kode, catatan, atau email" aria-label="Cari"></div>
      <div style="overflow-x:auto"><table class="stack"><thead><tr><th>Kode</th><th>Catatan</th><th>Dipakai</th><th>Peserta (tryout selesai)</th></tr></thead><tbody id="codes"></tbody></table></div>
+    </div>
+   </div>
+  </div>
+
+  <!-- PESANAN LYNK -->
+  <div id="tOrders" class="hide">
+   <div class="card pad" style="margin-bottom:18px">
+    <div class="row" style="justify-content:space-between;margin-bottom:6px"><h2 style="margin:0">Pesanan tryout dari Lynk</h2><button class="btn sm" id="reloadOrd">Muat ulang</button></div>
+    <p class="muted" style="margin-top:0">Kode dibuat otomatis setiap ada pembayaran tryout yang berhasil. Pembeli mengambilnya di <a href="ambil.html" target="_blank">halaman Ambil kode</a>. Kalau pembeli kesulitan, salin kodenya dari tabel ini.</p>
+    <div style="overflow-x:auto"><table class="stack"><thead><tr><th>Waktu</th><th>Pembeli</th><th>No. pesanan</th><th>Kode</th></tr></thead><tbody id="ordRows"></tbody></table></div>
+   </div>
+   <div class="card pad">
+    <h2>Notifikasi Lynk terakhir</h2>
+    <p class="muted" style="margin-top:0">Untuk memeriksa sambungan. Status <b>ok</b> = kode dibuat, <b>duplikat</b> = notifikasi terkirim ulang (aman), <b>bukan_tryout</b> = pembelian produk lain (template), <b>tanda_tangan_salah</b> = merchant key salah atau notifikasi palsu.</p>
+    <p class="muted">Alamat webhook untuk Lynk: <code id="whUrl"></code> <button class="btn sm" id="copyWh">Salin</button></p>
+    <div style="overflow-x:auto"><table class="stack"><thead><tr><th>Waktu</th><th>Status</th><th>No. pesanan</th><th>Keterangan</th></tr></thead><tbody id="evRows"></tbody></table></div>
+   </div>
+  </div>
+
+  <!-- PRODUK TOKO -->
+  <div id="tProds" class="hide">
+   <div class="two">
+    <div class="card pad">
+     <h2 id="pfTitle">Tambah produk</h2>
+     <form id="pForm">
+      <input type="hidden" id="pId">
+      <div class="field"><label for="pCat">Kategori</label><select id="pCat"><option value="template">Template portofolio</option><option value="jasa">Jasa</option><option value="tryout">Tryout</option><option value="lainnya">Produk lainnya</option></select></div>
+      <div class="field"><label for="pTitleIn">Nama produk</label><input id="pTitleIn" required maxlength="120" placeholder="Template Portofolio Website · Ungu"></div>
+      <div class="field"><label for="pSub">Deskripsi singkat (opsional)</label><input id="pSub" maxlength="200"></div>
+      <div class="row field"><div style="flex:1;min-width:120px"><label for="pPrice">Harga (Rp)</label><input id="pPrice" inputmode="numeric" placeholder="35000"></div><div style="flex:1;min-width:120px"><label for="pStrike">Harga coret (opsional)</label><input id="pStrike" inputmode="numeric" placeholder="59000"></div></div>
+      <div class="row field"><div style="flex:1;min-width:120px"><label for="pPrefix">Awalan harga (opsional)</label><input id="pPrefix" maxlength="20" placeholder="mulai"></div><div style="flex:1;min-width:120px"><label for="pBadge">Label (opsional)</label><input id="pBadge" maxlength="30" placeholder="Baru / Terlaris"></div></div>
+      <div class="field"><label for="pImgFile">Gambar produk (persegi lebih bagus)</label><input id="pImgFile" type="file" accept="image/*"><input id="pImg" style="margin-top:8px" placeholder="atau tempel link gambar"><img id="pImgPrev" alt="" style="display:none;margin-top:8px;width:120px;height:120px;object-fit:cover;border-radius:10px;border:1px solid var(--line)"></div>
+      <div class="field"><label for="pPrev">Link preview (opsional)</label><input id="pPrev" type="url" placeholder="https://…canva.site/…"></div>
+      <div class="field"><label for="pBuy">Link beli</label><input id="pBuy" type="url" placeholder="https://lynk.id/ciyorca/… atau https://wa.me/…"></div>
+      <div class="row field"><div style="flex:1;min-width:120px"><label for="pBuyLbl">Teks tombol beli</label><input id="pBuyLbl" maxlength="30" placeholder="Beli di Lynk"></div><div style="width:110px"><label for="pSort">Urutan</label><input id="pSort" inputmode="numeric" placeholder="100"></div></div>
+      <label class="row" style="gap:8px;margin-bottom:14px"><input type="checkbox" id="pActive" checked style="width:auto"> Tampilkan di toko</label>
+      <div class="row"><button class="btn pri" type="submit" id="pSave">Simpan produk</button><button class="btn" type="button" id="pReset">Kosongkan</button></div>
+     </form>
+    </div>
+    <div class="card pad">
+     <div class="row" style="justify-content:space-between;margin-bottom:6px"><h2 style="margin:0">Semua produk</h2><a class="btn sm" href="index.html" target="_blank">Lihat toko</a></div>
+     <p class="muted" style="margin-top:0">Produk dengan urutan lebih kecil tampil lebih dulu. Untuk <b>Tryout</b>, isi link beli dengan link produk tryout di Lynk agar kode dibuat otomatis.</p>
+     <div id="pList"></div>
     </div>
    </div>
   </div>
@@ -109,7 +153,7 @@ async function boot(){
     if (email === 'login') return show('vLogin');
     $('who').textContent = email; $('logout').classList.remove('hide');
     $('adminSql').textContent = `insert into public.admins (user_id)\nselect id from auth.users where email = '${email.replace(/'/g, "''")}';`;
-    await loadPkgs(); await loadCodes();
+    await loadPkgs(); await loadCodes(); loadOrders().catch(()=>{}); loadProds().catch(()=>{});
     show('vMain');
   } catch(e){ handle(e); }
 }
@@ -123,7 +167,7 @@ $('tabs').addEventListener('click', e => {
 
 // ---------- KODE ----------
 function buyerMsg(list){
-  const site = location.origin + location.pathname.replace(/admin\.html$/, '');
+  const site = location.origin + location.pathname.replace(/admin\.html$/, 'tryout.html');
   const head = list.length === 1 ? `Kode akses kamu: ${list[0]}` : `Kode akses kamu:\n${list.map(c => '• ' + c).join('\n')}`;
   return `Terima kasih sudah membeli ${BRAND}!\n\n${head}\n\nCara pakai:\n1. Buka ${site}\n2. Tekan "Masuk peserta", pilih "Pertama kali"\n3. Masukkan kode di atas, isi nama, dan buat PIN 4–6 angka\n\nTidak perlu akun Google atau email. Simpan nama & PIN-mu untuk masuk lagi (bisa dari HP mana saja).\n\n1 kode berlaku untuk 3 orang (kamu + 2 teman), masing-masing dengan nama & PIN sendiri. Setiap orang dapat ${JUMLAH_TRYOUT} tryout. Bagikan kode ini hanya ke teman yang ikut patungan, karena setelah 3 orang mendaftar kode akan terkunci.`;
 }
@@ -165,6 +209,70 @@ $('codes').addEventListener('click', async e => {
   }
   if (!(await ask('Lepas peserta dari kode?', `${name} akan dilepas dari ${code} sehingga kursinya bisa dipakai orang lain. Gunakan hanya untuk kasus salah daftar.`, 'Lepas'))) return;
   try { await rpc('admin_remove_seat', { p_code: code, p_name: name }); toast('Peserta dilepas'); await loadCodes(); } catch(err){ handle(err); }
+});
+
+
+// ---------- PESANAN LYNK ----------
+const fmtT = t => new Date(t).toLocaleString('id-ID', { day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit' });
+$('whUrl').textContent = `${SUPABASE_URL}/functions/v1/lynk-webhook`;
+$('copyWh').onclick = () => copy($('whUrl').textContent);
+$('reloadOrd').onclick = () => loadOrders().catch(handle);
+async function loadOrders(){
+  const [ord, ev] = await Promise.all([rpc('admin_orders'), rpc('admin_lynk_events')]);
+  $('ordRows').innerHTML = (ord || []).map(o => `<tr><td data-l="Waktu">${fmtT(o.created_at)}</td><td data-l="Pembeli">${esc(o.name || '-')}<br><span class="muted">${esc(o.email || '')}${o.phone ? ' · ' + esc(o.phone) : ''}</span></td><td data-l="No. pesanan">${esc(o.ref_id)}</td><td data-l="Kode">${(o.codes || []).map(c => `<b>${esc(c)}</b>`).join('<br>')}</td></tr>`).join('') || '<tr><td colspan="4" class="muted">Belum ada pesanan dari Lynk.</td></tr>';
+  $('evRows').innerHTML = (ev || []).map(e => `<tr><td data-l="Waktu">${fmtT(e.received_at)}</td><td data-l="Status"><b>${esc(e.status)}</b></td><td data-l="No. pesanan">${esc(e.ref_id || '-')}</td><td data-l="Keterangan">${esc(e.detail || '')}</td></tr>`).join('') || '<tr><td colspan="4" class="muted">Belum ada notifikasi masuk.</td></tr>';
+}
+
+// ---------- PRODUK TOKO ----------
+let prods = [];
+const CAT = { template: 'Template', jasa: 'Jasa', tryout: 'Tryout', lainnya: 'Lainnya' };
+const imgSrc = u => !u ? '' : (/^https?:/.test(u) ? u : u);
+async function loadProds(){ prods = await rpc('admin_products') || []; drawProds(); }
+function drawProds(){
+  $('pList').innerHTML = prods.map(p => `<div class="seat" style="padding:10px 0;border-bottom:1px solid var(--line);align-items:center">
+    <span style="display:flex;gap:12px;align-items:center;min-width:0">${p.image_url ? `<img src="${esc(imgSrc(p.image_url))}" alt="" style="width:52px;height:52px;object-fit:cover;border-radius:8px;flex:none">` : '<span style="width:52px;height:52px;border-radius:8px;background:var(--bg);flex:none"></span>'}
+    <span style="min-width:0"><b>${esc(p.title)}</b><br><span class="muted">${CAT[p.category] || p.category} · ${p.price ? 'Rp' + Number(p.price).toLocaleString('id-ID') : '-'} · urutan ${p.sort}${p.active ? '' : ' · <b>disembunyikan</b>'}</span></span></span>
+    <span style="flex:none"><button class="btn sm" data-edit="${p.id}">Ubah</button> <button class="x" data-del="${p.id}" aria-label="Hapus ${esc(p.title)}">✕</button></span></div>`).join('') || '<p class="muted">Belum ada produk.</p>';
+}
+function fillForm(p){
+  p = p || {};
+  $('pId').value = p.id || ''; $('pCat').value = p.category || 'template'; $('pTitleIn').value = p.title || ''; $('pSub').value = p.subtitle || '';
+  $('pPrice').value = p.price ?? ''; $('pStrike').value = p.price_strike ?? ''; $('pPrefix').value = p.price_prefix || ''; $('pBadge').value = p.badge || '';
+  $('pImg').value = p.image_url || ''; $('pPrev').value = p.preview_url || ''; $('pBuy').value = p.buy_url || ''; $('pBuyLbl').value = p.buy_label || '';
+  $('pSort').value = p.sort ?? ''; $('pActive').checked = p.active !== false; $('pImgFile').value = '';
+  $('pfTitle').textContent = p.id ? 'Ubah produk' : 'Tambah produk'; showPrev();
+}
+function showPrev(){ const u = $('pImg').value.trim(); $('pImgPrev').style.display = u ? 'block' : 'none'; if (u) $('pImgPrev').src = u; }
+$('pImg').addEventListener('input', showPrev);
+$('pReset').onclick = () => fillForm();
+$('pList').addEventListener('click', async e => {
+  const ed = e.target.closest('[data-edit]'), del = e.target.closest('[data-del]');
+  if (ed){ fillForm(prods.find(p => String(p.id) === ed.dataset.edit)); $('pForm').scrollIntoView({ behavior: 'smooth' }); }
+  if (del){
+    const p = prods.find(x => String(x.id) === del.dataset.del);
+    if (!(await ask('Hapus produk?', `"${p.title}" akan dihapus dari toko. Kalau hanya ingin menyembunyikan sementara, pilih Ubah lalu hilangkan centang "Tampilkan di toko".`, 'Hapus'))) return;
+    try { await rpc('admin_delete_product', { p_id: p.id }); toast('Produk dihapus'); await loadProds(); } catch(err){ handle(err); }
+  }
+});
+$('pImgFile').addEventListener('change', async () => {
+  const f = $('pImgFile').files[0]; if (!f) return;
+  if (f.size > 5 * 1024 * 1024) return toast('Gambar maksimal 5 MB');
+  $('pSave').disabled = true; toast('Mengunggah gambar…');
+  try {
+    const ext = (f.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '');
+    const path = `produk-${Date.now()}.${ext}`;
+    const { error } = await sb.storage.from('produk').upload(path, f, { upsert: true, contentType: f.type, cacheControl: '31536000' });
+    if (error) throw error;
+    $('pImg').value = sb.storage.from('produk').getPublicUrl(path).data.publicUrl; showPrev(); toast('Gambar terunggah');
+  } catch(err){ toast('Gagal mengunggah: ' + (err.message || err)); }
+  finally { $('pSave').disabled = false; }
+});
+$('pForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const p = { id: $('pId').value, category: $('pCat').value, title: $('pTitleIn').value, subtitle: $('pSub').value, price: $('pPrice').value,
+    price_strike: $('pStrike').value, price_prefix: $('pPrefix').value, badge: $('pBadge').value, image_url: $('pImg').value,
+    preview_url: $('pPrev').value, buy_url: $('pBuy').value, buy_label: $('pBuyLbl').value, sort: $('pSort').value, active: $('pActive').checked };
+  try { await rpc('admin_save_product', { p }); toast('Produk disimpan. Toko langsung diperbarui.'); fillForm(); await loadProds(); } catch(err){ handle(err); }
 });
 
 // ---------- PAKET ----------

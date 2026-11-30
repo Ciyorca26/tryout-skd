@@ -149,7 +149,7 @@ h2{font-size:22px;margin:0 0 10px}
    <button class="btn pri" style="width:100%" type="submit">Mulai tryout gratis</button>
    <p class="note">Versi lengkap: 3 paket × 110 soal, 100 menit per paket.</p>
    <div class="hist" id="hist"></div>
-   <p class="note">Sudah yakin? <a id="order2" href="#" target="_blank" rel="noopener">Order paket lengkap via WhatsApp</a></p>
+   <p class="note">Sudah yakin? <a id="order2" href="#" target="_blank" rel="noopener">Beli paket lengkap (kode otomatis)</a></p>
   </form>
  </section>
 
@@ -196,7 +196,7 @@ h2{font-size:22px;margin:0 0 10px}
    <p>Paket Tryout SKD CPNS dari Ciyostore berisi <b>3 paket × 110 soal</b> dalam 100 menit, lengkap dengan skor, passing grade, dan pembahasan setiap soal.</p>
    <p class="price"><b>Rp49.000</b> untuk 3 orang <span class="muted">(patungan bertiga, ±Rp16 ribuan/orang)</span></p>
    <div style="display:flex;gap:10px;flex-wrap:wrap">
-    <a class="btn pri" id="order" href="#" target="_blank" rel="noopener">Order via WhatsApp</a>
+    <a class="btn pri" id="order" href="#" target="_blank" rel="noopener">Beli paket lengkap · Rp49rb</a>
     <button class="btn" id="again">Ulangi mini tryout</button>
    </div>
   </div>
@@ -247,6 +247,8 @@ function store(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(
 function showHist(){const h=store('skd_hist')||[];$('hist').innerHTML=h.length?'<b>Riwayat skor</b>'+h.slice(-5).reverse().map(r=>`<div><span>${esc(r.d)}</span><span><b>${esc(r.t)}</b> · ${r.p?'Lulus PG':'Belum lulus'}</span></div>`).join(''):''}
 showHist();
 const BUY=(typeof BUY_URL==='string'&&BUY_URL)||'#';$('order').href=BUY;$('order2').href=BUY;
+fetch(`${SUPABASE_URL}/rest/v1/rpc/store_products`,{method:'POST',headers:{apikey:SUPABASE_ANON_KEY,Authorization:`Bearer ${SUPABASE_ANON_KEY}`,'Content-Type':'application/json'},body:'{}'})
+ .then(r=>r.json()).then(l=>{const p=Array.isArray(l)&&l.find(x=>x.category==='tryout'&&x.buy_url);if(p){$('order').href=p.buy_url;$('order2').href=p.buy_url}}).catch(()=>{});
 
 function show(v){['vStart','vExam','vRes'].forEach(x=>$(x).classList.toggle('hide',x!==v));window.scrollTo(0,0)}
 

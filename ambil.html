@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ambil Kode Akses Tryout · Ciyostore</title>
+<link rel="icon" href="favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+main{padding:clamp(20px,5vw,48px) 16px 60px}
+h1{font-size:clamp(24px,4vw,30px);margin:0 0 6px;letter-spacing:-.02em}
+.steps{counter-reset:s;margin:18px 0 22px;padding:0;list-style:none}
+.steps li{counter-increment:s;position:relative;padding:0 0 10px 38px;color:var(--mute);font-size:15px}
+.steps li::before{content:counter(s);position:absolute;left:0;top:-2px;width:26px;height:26px;border-radius:50%;background:var(--brandsoft);color:var(--brand);font-weight:800;display:grid;place-items:center;font-size:13px}
+.result{margin-top:22px}
+.codebox{border:2px dashed var(--brand);border-radius:14px;padding:16px;text-align:center;margin-top:12px;background:var(--brandsoft)}
+.codebox .c{font:800 clamp(26px,7vw,34px)/1.2 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.06em;color:var(--brand2);overflow-wrap:anywhere}
+.codebox .row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+.err{margin-top:16px;padding:12px 14px;border-radius:10px;background:var(--redsoft);color:var(--red);font-size:14px}
+.how{margin-top:18px;font-size:14px;color:var(--mute)}
+.how b{color:var(--ink)}
+label{font-weight:600;display:block;margin-bottom:6px}
+input{width:100%}
+</style>
+</head>
+<body>
+<header class="bar"><b>Ciyostore</b><span class="sp"></span><a href="tryout.html">Tryout SKD</a></header>
+<main>
+ <section class="narrow card pad">
+  <h1>Ambil kode akses tryout</h1>
+  <p class="muted" style="margin:0">Sudah bayar Paket Tryout SKD di Lynk? Kode aksesmu sudah dibuat otomatis. Ambil di sini.</p>
+  <ol class="steps">
+   <li>Masukkan <b>email yang kamu pakai saat checkout</b> di Lynk.</li>
+   <li>Masukkan <b>nomor pesanan</b> dari email bukti pembelian Lynk, atau <b>4 digit terakhir nomor WhatsApp</b> yang kamu isi saat checkout.</li>
+  </ol>
+  <form id="f" autocomplete="on">
+   <div class="field"><label for="em">Email</label><input id="em" type="email" inputmode="email" autocomplete="email" required placeholder="nama@gmail.com"></div>
+   <div class="field"><label for="pr">Nomor pesanan / 4 digit terakhir WA</label><input id="pr" required minlength="4" placeholder="Contoh: 7890" autocomplete="off"></div>
+   <button class="btn pri full" id="go" type="submit">Tampilkan kode saya</button>
+  </form>
+  <div id="out" class="result" aria-live="polite"></div>
+  <p class="note">Pembayaran baru biasanya tercatat dalam 1–2 menit. Kalau kode belum muncul setelah 10 menit, <a class="js-wa" href="#" target="_blank" rel="noopener">hubungi admin via WhatsApp</a> dan kirim bukti pembeliannya.</p>
+ </section>
+</main>
+<script src="config.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+document.querySelectorAll('.js-wa').forEach(a => a.href = BUY_URL);
+const MSG = {
+  PESANAN_TIDAK_DITEMUKAN: 'Pesanan belum ditemukan. Pastikan email sama persis dengan saat checkout, dan nomor pesanan / 4 digit WA sudah benar. Kalau baru saja bayar, tunggu 1–2 menit lalu coba lagi.',
+  EMAIL_TIDAK_VALID: 'Format email belum benar.',
+  BUKTI_TIDAK_VALID: 'Isi nomor pesanan atau 4 digit terakhir nomor WA (minimal 4 karakter).',
+  TERLALU_BANYAK: 'Terlalu banyak percobaan untuk email ini. Coba lagi 1 jam lagi, atau hubungi admin via WhatsApp.'
+};
+function copy(t, btn){ navigator.clipboard?.writeText(t).then(() => { const o = btn.textContent; btn.textContent = 'Tersalin ✓'; setTimeout(() => btn.textContent = o, 1500); }); }
+function shareText(code){ return `Yuk latihan SKD bareng! Kode akses: ${code}\nBuka ${location.origin}/tryout.html → "Masuk peserta" → "Pertama kali", isi nama & buat PIN sendiri. 1 kode untuk 3 orang.`; }
+$('f').addEventListener('submit', async e => {
+  e.preventDefault();
+  const out = $('out'); out.innerHTML = ''; $('go').disabled = true; $('go').textContent = 'Mencari…';
+  try {
+    const r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/claim_order_code`, { method: 'POST',
+      headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ p_email: $('em').value, p_proof: $('pr').value }) });
+    const d = await r.json();
+    if (!r.ok){ const m = (d && d.message) || ''; const k = Object.keys(MSG).find(x => m.includes(x)); throw new Error(k ? MSG[k] : 'Terjadi kesalahan. Coba lagi.'); }
+    if (!d.ok) throw new Error(MSG[d.error] || 'Pesanan belum ditemukan.');
+    const codes = d.orders.flatMap(o => o.codes);
+    out.innerHTML = `<h2 style="margin:0;font-size:20px">Kode akses kamu${codes.length > 1 ? ' (' + codes.length + ')' : ''}</h2>` +
+      codes.map(c => `<div class="codebox"><div class="c">${esc(c)}</div><div class="row">
+        <button class="btn sm" data-copy="${esc(c)}">Salin kode</button>
+        <button class="btn sm" data-share="${esc(c)}">Salin pesan untuk teman</button></div></div>`).join('') +
+      `<div class="how"><b>Langkah berikutnya:</b> buka <a href="tryout.html">halaman tryout</a> → <b>Masuk peserta</b> → <b>Pertama kali</b>, masukkan kode, isi nama, dan buat PIN 4–6 angka. Simpan kode ini. 1 kode berlaku untuk 3 orang (kamu + 2 teman).</div>
+       <a class="btn pri full" href="tryout.html" style="margin-top:14px">Mulai tryout sekarang</a>`;
+  } catch(err){
+    out.innerHTML = `<div class="err">${esc(err.message || err)}</div>`;
+  } finally { $('go').disabled = false; $('go').textContent = 'Tampilkan kode saya'; }
+});
+$('out').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.copy) copy(b.dataset.copy, b);
+  if (b.dataset.share) copy(shareText(b.dataset.share), b);
+});
+</script>
+</body>
+</html>
