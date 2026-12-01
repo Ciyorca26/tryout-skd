@@ -32,7 +32,7 @@
  </section>
 
  <section id="vMain" class="hide">
-  <div class="tabs" id="tabs"><button data-t="tCodes" class="on">Kode akses</button><button data-t="tOrders">Pesanan Lynk</button><button data-t="tProds">Produk toko</button><button data-t="tPkgs">Paket & soal</button></div>
+  <div class="tabs" id="tabs"><button data-t="tCodes" class="on">Kode akses</button><button data-t="tStats">Statistik</button><button data-t="tOrders">Pesanan Lynk</button><button data-t="tProds">Produk toko</button><button data-t="tPkgs">Paket & soal</button></div>
 
   <!-- KODE -->
   <div id="tCodes">
@@ -55,6 +55,24 @@
      <div class="field"><input id="search" placeholder="Cari kode, catatan, atau email" aria-label="Cari"></div>
      <div style="overflow-x:auto"><table class="stack"><thead><tr><th>Kode</th><th>Catatan</th><th>Dipakai</th><th>Peserta (tryout selesai)</th></tr></thead><tbody id="codes"></tbody></table></div>
     </div>
+   </div>
+  </div>
+
+  <!-- STATISTIK -->
+  <div id="tStats" class="hide">
+   <div class="card pad" style="margin-bottom:18px">
+    <div class="row" style="justify-content:space-between;gap:10px;flex-wrap:wrap"><h2 style="margin:0">Statistik pengunjung</h2>
+     <div class="row" style="gap:6px"><select id="stDays" style="width:auto"><option value="1">Hari ini</option><option value="7" selected>7 hari</option><option value="30">30 hari</option><option value="90">90 hari</option></select><button class="btn sm" id="stReload">Muat ulang</button></div></div>
+    <div class="stats" id="stCards" style="margin-top:14px"></div>
+    <p class="muted" style="margin:6px 0 0">Tidak ada data pribadi yang dicatat. <b>Pengunjung</b> = browser berbeda. <b>Klik beli</b> = klik tombol ke Lynk. <b>Pesanan tryout</b> = pembayaran tryout yang benar-benar masuk.</p>
+   </div>
+   <div class="two" style="margin-bottom:18px">
+    <div class="card pad"><h2>Asal pengunjung</h2><p class="muted" style="margin-top:0">Tambahkan <code>?src=ig</code> atau <code>?src=tiktok</code> di link bio agar asal kunjungan tercatat lebih akurat.</p><div style="overflow-x:auto"><table class="stack"><thead><tr><th>Sumber</th><th>Pengunjung</th><th>Klik beli</th></tr></thead><tbody id="stSrc"></tbody></table></div></div>
+    <div class="card pad"><h2>Halaman dilihat</h2><div style="overflow-x:auto"><table class="stack"><thead><tr><th>Halaman</th><th>Dilihat</th><th>Pengunjung</th></tr></thead><tbody id="stPath"></tbody></table></div></div>
+   </div>
+   <div class="two">
+    <div class="card pad"><h2>Per hari</h2><div style="overflow-x:auto"><table class="stack"><thead><tr><th>Tanggal</th><th>Pengunjung</th><th>Dilihat</th><th>Klik beli</th></tr></thead><tbody id="stDay"></tbody></table></div></div>
+    <div class="card pad"><h2>Tombol yang diklik</h2><div style="overflow-x:auto"><table class="stack"><thead><tr><th>Jenis</th><th>Tombol / produk</th><th>Jumlah</th></tr></thead><tbody id="stClick"></tbody></table></div></div>
    </div>
   </div>
 
@@ -153,7 +171,7 @@ async function boot(){
     if (email === 'login') return show('vLogin');
     $('who').textContent = email; $('logout').classList.remove('hide');
     $('adminSql').textContent = `insert into public.admins (user_id)\nselect id from auth.users where email = '${email.replace(/'/g, "''")}';`;
-    await loadPkgs(); await loadCodes(); loadOrders().catch(()=>{}); loadProds().catch(()=>{});
+    await loadPkgs(); await loadCodes(); loadOrders().catch(()=>{}); loadProds().catch(()=>{}); loadStats().catch(()=>{});
     show('vMain');
   } catch(e){ handle(e); }
 }
@@ -211,6 +229,24 @@ $('codes').addEventListener('click', async e => {
   try { await rpc('admin_remove_seat', { p_code: code, p_name: name }); toast('Peserta dilepas'); await loadCodes(); } catch(err){ handle(err); }
 });
 
+
+
+// ---------- STATISTIK ----------
+const EV = { buy: 'Klik beli (Lynk)', wa: 'Chat WhatsApp', preview: 'Lihat preview template', free: 'Buka tryout gratis' };
+const PG = { '/': 'Beranda toko', '/index.html': 'Beranda toko', '/tryout.html': 'Tryout SKD', '/gratis.html': 'Mini tryout gratis', '/ambil.html': 'Ambil kode' };
+const num = n => Number(n || 0).toLocaleString('id-ID');
+$('stReload').onclick = () => loadStats().catch(handle);
+$('stDays').onchange = () => loadStats().catch(handle);
+async function loadStats(){
+  const s = await rpc('admin_stats', { p_days: Number($('stDays').value) });
+  const conv = s.visitors ? (s.buys / s.visitors * 100).toFixed(1).replace('.', ',') + '%' : '0%';
+  $('stCards').innerHTML = [['Pengunjung', s.visitors], ['Halaman dilihat', s.views], ['Klik beli', s.buys], ['Klik WA', s.wa], ['Pesanan tryout', s.orders]]
+    .map(([k, v]) => `<div><b>${num(v)}</b>${k}</div>`).join('') + `<div><b>${conv}</b>klik beli / pengunjung</div>`;
+  $('stSrc').innerHTML = s.by_source.map(r => `<tr><td data-l="Sumber">${esc(r.source)}</td><td data-l="Pengunjung">${num(r.visitors)}</td><td data-l="Klik beli">${num(r.buys)}</td></tr>`).join('') || '<tr><td colspan="3" class="muted">Belum ada data.</td></tr>';
+  $('stPath').innerHTML = s.by_path.map(r => `<tr><td data-l="Halaman">${esc(PG[r.path] || r.path)}</td><td data-l="Dilihat">${num(r.views)}</td><td data-l="Pengunjung">${num(r.visitors)}</td></tr>`).join('') || '<tr><td colspan="3" class="muted">Belum ada data.</td></tr>';
+  $('stDay').innerHTML = s.by_day.slice().reverse().map(r => `<tr><td data-l="Tanggal">${new Date(r.day + 'T00:00').toLocaleDateString('id-ID', { weekday: 'short', day: 'numeric', month: 'short' })}</td><td data-l="Pengunjung">${num(r.visitors)}</td><td data-l="Dilihat">${num(r.views)}</td><td data-l="Klik beli">${num(r.buys)}</td></tr>`).join('') || '<tr><td colspan="4" class="muted">Belum ada data.</td></tr>';
+  $('stClick').innerHTML = s.clicks.map(r => `<tr><td data-l="Jenis">${EV[r.event] || r.event}</td><td data-l="Tombol / produk">${esc(r.label)}</td><td data-l="Jumlah">${num(r.n)}</td></tr>`).join('') || '<tr><td colspan="3" class="muted">Belum ada klik.</td></tr>';
+}
 
 // ---------- PESANAN LYNK ----------
 const fmtT = t => new Date(t).toLocaleString('id-ID', { day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit' });
