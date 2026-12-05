@@ -44,10 +44,11 @@
   document.addEventListener('click', e => {
     const a = e.target.closest && e.target.closest('a[href]'); if (!a) return;
     const href = a.href || '';
-    const card = a.closest('.pcard, #toBox, #svcBox, .to, .price, section');
-    const name = (a.dataset.track || (card && card.querySelector('h3, h2') && card.querySelector('h3, h2').textContent) || a.textContent || '').trim().slice(0, 80);
+    const card = a.closest('[data-track], .card, .svc, .bundle, .pcard, #toBox, #svcBox, .to, .price');
+    const ttl = card && card.querySelector('h4, h3, h2, b');
+    const name = (a.dataset.track || (card && card.dataset.track) || (ttl && ttl.textContent) || a.textContent || '').trim().slice(0, 80);
     if (/lynk\.id/.test(href)) send('buy', name);
-    else if (/wa\.me|whatsapp/.test(href)) send('wa', a.dataset.track || (a.textContent || '').trim().slice(0, 60) || 'WhatsApp');
+    else if (/wa\.me|whatsapp/.test(href)) send('wa', name || 'WhatsApp');
     else if (/canva\.site/.test(href)) send('preview', name);
     else if (/gratis\.html/.test(href)) send('free', (a.textContent || '').trim().slice(0, 60));
   }, true);

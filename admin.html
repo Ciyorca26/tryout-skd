@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header class="bar"><b>Admin Ciyostore</b><span class="sp"></span><span class="who" id="who"></span><a href="index.html">Toko</a>&nbsp;&nbsp;<a href="tryout.html">Tryout</a><button id="logout" class="hide">Keluar</button></header>
+<header class="bar"><b>Admin Ciyostore</b><span class="sp"></span><span class="who" id="who"></span><a href="index.html">Toko</a><button id="logout" class="hide">Keluar</button></header>
 
 <main class="wrap">
  <section id="vSetup" class="narrow card pad hide"><h2>Isi config.js dulu</h2><p class="muted">Lihat README bagian "Hubungkan web ke Supabase".</p></section>
@@ -98,7 +98,7 @@
      <h2 id="pfTitle">Tambah produk</h2>
      <form id="pForm">
       <input type="hidden" id="pId">
-      <div class="field"><label for="pCat">Kategori</label><select id="pCat"><option value="template">Template portofolio</option><option value="jasa">Jasa</option><option value="tryout">Tryout</option><option value="lainnya">Produk lainnya</option></select></div>
+      <div class="field"><label for="pCat">Kategori</label><select id="pCat"><option value="template">Template portofolio</option><option value="cv">Template CV</option><option value="jasa">Jasa / layanan</option><option value="lainnya">Produk lainnya</option><option value="tryout">Tryout (tidak dipakai)</option></select></div>
       <div class="field"><label for="pTitleIn">Nama produk</label><input id="pTitleIn" required maxlength="120" placeholder="Template Portofolio Website · Ungu"></div>
       <div class="field"><label for="pSub">Deskripsi singkat (opsional)</label><input id="pSub" maxlength="200"></div>
       <div class="row field"><div style="flex:1;min-width:120px"><label for="pPrice">Harga (Rp)</label><input id="pPrice" inputmode="numeric" placeholder="35000"></div><div style="flex:1;min-width:120px"><label for="pStrike">Harga coret (opsional)</label><input id="pStrike" inputmode="numeric" placeholder="59000"></div></div>
@@ -113,7 +113,7 @@
     </div>
     <div class="card pad">
      <div class="row" style="justify-content:space-between;margin-bottom:6px"><h2 style="margin:0">Semua produk</h2><a class="btn sm" href="index.html" target="_blank">Lihat toko</a></div>
-     <p class="muted" style="margin-top:0">Produk dengan urutan lebih kecil tampil lebih dulu. Untuk <b>Tryout</b>, isi link beli dengan link produk tryout di Lynk agar kode dibuat otomatis.</p>
+     <p class="muted" style="margin-top:0">Produk dengan urutan lebih kecil tampil lebih dulu. Kategori <b>Template CV</b> tampil di bagian Template CV, kategori <b>Jasa</b> tampil di bagian layanan (jasa portofolio + review CV, dll).</p>
      <div id="pList"></div>
     </div>
    </div>
@@ -261,7 +261,7 @@ async function loadOrders(){
 
 // ---------- PRODUK TOKO ----------
 let prods = [];
-const CAT = { template: 'Template', jasa: 'Jasa', tryout: 'Tryout', lainnya: 'Lainnya' };
+const CAT = { template: 'Template porto', cv: 'Template CV', jasa: 'Jasa', tryout: 'Tryout', lainnya: 'Lainnya' };
 const imgSrc = u => !u ? '' : (/^https?:/.test(u) ? u : u);
 async function loadProds(){ prods = await rpc('admin_products') || []; drawProds(); }
 function drawProds(){
