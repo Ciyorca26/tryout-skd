@@ -236,7 +236,7 @@ footer .copy{border-top:1px solid var(--line);margin-top:28px;padding-top:18px;d
  <div>
   <span class="eyebrow">CV &amp; Portofolio · Ciyostore</span>
   <h1>CV kamu dibaca HRD cuma <em>6 detik.</em> Pastikan 6 detik itu cukup.</h1>
-  <p class="lead">Template CV &amp; portofolio siap pakai, review CV selesai maks. 60 menit, dan jasa pembuatan CV &amp; portofolio oleh tim Ciyostore.</p>
+  <p class="lead">Sudah kirim banyak lamaran tapi belum ada panggilan? Bisa jadi masalahnya bukan di kamu, tapi di CV dan portofoliomu. Kami bantu perbaiki, mulai Rp15.000.</p>
   <div class="ctas">
    <a class="btn light" href="#template">Beli Template <svg class="ico"><use href="#ar"/></svg></a>
    <a class="btn ghost" href="#jasa">Pesan Jasa</a>
@@ -394,14 +394,13 @@ const LYNK = 'https://lynk.id/ciyorca';
 document.querySelectorAll('.js-lynk').forEach(a => a.href = a.dataset.href || LYNK);
 document.querySelectorAll('.js-wa').forEach(a => a.href = wa(a.dataset.msg || 'Halo Ciyostore'));
 
-const FORM = '\n\nNama:\nPosisi yang dituju:\nLink lowongan (jika ada):\nStatus (fresh graduate / sudah kerja / pindah bidang):';
 const ck = '<svg class="ico"><use href="#ck"/></svg>';
 const SVC = [
- {t:'Review & Analisis CV', p:'Rp20.000', d:'CV-mu dinilai menyeluruh, hasilnya Laporan Analisis CV (PDF).', f:['Selesai maks. 60 menit','Skor, tes ATS, dan perbaikan siap salin','Rekomendasi posisi & lowongan','Cek ulang gratis 1× dalam 7 hari'], m:'Halo Ciyostore, saya mau pesan Review & Analisis CV (Rp20.000).'+FORM+'\n(CV saya lampirkan setelah ini)'},
- {t:'Pembuatan CV', p:'Rp30.000', d:'CV dibuatkan dari data atau CV lamamu, pilih desain ATS atau kreatif.', f:['Selesai 1–3 jam setelah data lengkap','Revisi 2× (data & isi)','Hasil berupa PDF'], m:'Halo Ciyostore, saya mau pesan Pembuatan CV (Rp30.000).'+FORM+'\nPilihan desain (ATS tanpa foto / ATS dengan foto / Kreatif):'},
- {t:'Review + Pembuatan Ulang', p:'Rp40.000', d:'Dapat laporan analisis, lalu CV-mu langsung dibuatkan ulang berdasarkan hasilnya.', f:['Selesai maks. 3 jam','Laporan analisis + CV baru (PDF)','Revisi 2× untuk CV baru'], m:'Halo Ciyostore, saya mau pesan paket Review + Pembuatan Ulang CV (Rp40.000).'+FORM, hl:'Paling hemat'},
- {t:'Jasa Pembuatan Portofolio', p:'mulai Rp65.000', d:'Portofolio dibuatkan oleh tim kami dari data dan karyamu.', f:['Maks. 15 slide, +Rp4.000/slide berikutnya','Selesai ±1 hari','Revisi 2× · DP 50%'], m:'Halo Ciyostore, saya mau pesan Jasa Pembuatan Portofolio.\n\nNama:\nBidang/posisi tujuan:\nPerkiraan jumlah slide:'},
- {t:'Paket Portofolio + CV', p:'Rp90.000', d:'Portofolio dan CV dibuat sekaligus dengan gaya yang selaras.', f:['Portofolio maks. 15 slide + 1 CV','Selesai 1×24 jam','DP 50%'], m:'Halo Ciyostore, saya mau pesan Paket Portofolio + CV (Rp90.000).'+FORM}
+ {t:'Review & Analisis CV', p:'Rp20.000', d:'CV-mu dinilai menyeluruh, hasilnya Laporan Analisis CV (PDF).', f:['Selesai maks. 60 menit','Skor, tes ATS, dan perbaikan siap salin','Rekomendasi posisi & lowongan','Cek ulang gratis 1× dalam 7 hari'], m:'Halo Ciyostore, saya mau pesan Review & Analisis CV (Rp20.000).'},
+ {t:'Pembuatan CV', p:'Rp30.000', d:'CV dibuatkan dari data atau CV lamamu, pilih desain ATS atau kreatif.', f:['Selesai 1–3 jam setelah data lengkap','Revisi 2× (data & isi)','Hasil berupa PDF'], m:'Halo Ciyostore, saya mau pesan Pembuatan CV (Rp30.000).'},
+ {t:'Review + Pembuatan Ulang', p:'Rp40.000', d:'Dapat laporan analisis, lalu CV-mu langsung dibuatkan ulang berdasarkan hasilnya.', f:['Selesai maks. 3 jam','Laporan analisis + CV baru (PDF)','Revisi 2× untuk CV baru'], m:'Halo Ciyostore, saya mau pesan paket Review + Pembuatan Ulang CV (Rp40.000).', hl:'Paling hemat'},
+ {t:'Jasa Pembuatan Portofolio', p:'mulai Rp65.000', d:'Portofolio dibuatkan oleh tim kami dari data dan karyamu.', f:['Maks. 15 slide, +Rp4.000/slide berikutnya','Selesai ±1 hari','Revisi 2× · DP 50%'], m:'Halo Ciyostore, saya mau pesan Jasa Pembuatan Portofolio.'},
+ {t:'Paket Portofolio + CV', p:'Rp90.000', d:'Portofolio dan CV dibuat sekaligus dengan gaya yang selaras.', f:['Portofolio maks. 15 slide + 1 CV','Selesai 1×24 jam','DP 50%'], m:'Halo Ciyostore, saya mau pesan Paket Portofolio + CV (Rp90.000).'}
 ];
 document.getElementById('sgrid').innerHTML = SVC.map(s => `<article class="svc${s.hl?' hl':''}">${s.hl?`<span class="pill">${s.hl}</span>`:''}
  <h4>${s.t}</h4><div class="price">${s.p}</div><p class="ds">${s.d}</p><ul>${s.f.map(x=>`<li>${ck}${x}</li>`).join('')}</ul>
